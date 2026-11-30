@@ -3317,19 +3317,51 @@ elif pagina == "Planear sesión":
             )
 
 
-        # =================================================
-        # LIMPIAR NOMBRE DE EJERCICIO
-        # =================================================
+# =================================================
+# NORMALIZAR NOMBRES PARA EVITAR ERRORES DE MATCH
+# =================================================
 
-        df_carga[
-            "Ejercicio"
-        ] = (
-            df_carga[
-                "Ejercicio"
-            ]
-            .astype(str)
-            .str.strip()
+import unicodedata
+
+
+def normalizar_nombre(texto):
+
+    texto = limpiar_texto(
+        texto
+    )
+
+    texto = texto.lower()
+
+    texto = unicodedata.normalize(
+        "NFKD",
+        texto
+    )
+
+    texto = "".join(
+        caracter
+        for caracter in texto
+        if not unicodedata.combining(
+            caracter
         )
+    )
+
+    texto = " ".join(
+        texto.split()
+    )
+
+    return texto
+
+
+df_carga[
+    "Ejercicio normalizado"
+] = (
+    df_carga[
+        "Ejercicio"
+    ]
+    .apply(
+        normalizar_nombre
+    )
+)
 
 
         # =================================================
@@ -3358,19 +3390,17 @@ elif pagina == "Planear sesión":
 
 
         for ejercicio in seleccion:
-
             coincidencia_carga = (
-                df_carga[
-                    df_carga[
-                        "Ejercicio"
-                    ]
-                    .str.lower()
-                    ==
-                    ejercicio
-                    .strip()
-                    .lower()
-                ]
-            )
+    df_carga[
+        df_carga[
+            "Ejercicio normalizado"
+        ]
+        ==
+        normalizar_nombre(
+            ejercicio
+        )
+    ]
+)
 
 
             if coincidencia_carga.empty:
