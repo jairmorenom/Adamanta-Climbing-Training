@@ -4749,6 +4749,10 @@ elif pagina == "Resumen de sesión":
     )
 
 
+    # =====================================================
+    # VALIDAR QUE EXISTA UNA SESIÓN
+    # =====================================================
+
     if not plan:
 
         st.warning(
@@ -4756,11 +4760,22 @@ elif pagina == "Resumen de sesión":
         )
 
         st.info(
-            "Ve a 'Planear sesión' para crear "
-            "la sesión de escalada."
+            "Ve a 'Planear sesión', selecciona los ejercicios "
+            "y guarda la planeación."
         )
 
         st.stop()
+
+
+    # =====================================================
+    # VISTA COACH
+    # =====================================================
+
+    vista_coach = st.toggle(
+        "👁️ Vista coach",
+        value=False,
+        key="vista_coach_resumen"
+    )
 
 
     # =====================================================
@@ -4805,7 +4820,7 @@ elif pagina == "Resumen de sesión":
 
 
     col4.metric(
-        "Tipo",
+        "Tipo de sesión",
         plan.get(
             "Tipo",
             "-"
@@ -4817,6 +4832,32 @@ elif pagina == "Resumen de sesión":
 
 
     # =====================================================
+    # DATOS DE ESCALADA
+    # =====================================================
+
+    ejercicios_detalle = plan.get(
+        "Ejercicios detalle",
+        []
+    )
+
+
+    if isinstance(
+        ejercicios_detalle,
+        pd.DataFrame
+    ):
+
+        df_resumen_escalada = (
+            ejercicios_detalle.copy()
+        )
+
+    else:
+
+        df_resumen_escalada = pd.DataFrame(
+            ejercicios_detalle
+        )
+
+
+    # =====================================================
     # ESCALADA
     # =====================================================
 
@@ -4825,54 +4866,161 @@ elif pagina == "Resumen de sesión":
     )
 
 
-    ejercicios_detalle = plan.get(
-        "Ejercicios detalle",
-        []
-    )
+    # =====================================================
+    # VISTA COACH
+    # =====================================================
+
+    if vista_coach:
+
+        if df_resumen_escalada.empty:
+
+            st.info(
+                "No hay ejercicios de escalada guardados."
+            )
+
+        else:
+
+            for indice, fila in (
+                df_resumen_escalada
+                .reset_index(
+                    drop=True
+                )
+                .iterrows()
+            ):
+
+                ejercicio = fila.get(
+                    "Ejercicio",
+                    f"Ejercicio {indice + 1}"
+                )
 
 
-    if ejercicios_detalle:
-
-        df_resumen_escalada = pd.DataFrame(
-            ejercicios_detalle
-        )
+                st.markdown(
+                    f"### {indice + 1}. {ejercicio}"
+                )
 
 
-        columnas_mostrar = [
-            columna
-            for columna in [
-                "Ejercicio",
-                "Series/Boulders",
-                "Movimientos",
-                "Intentos",
-                "RPE objetivo",
-                "Volumen",
-                "Carga",
-            ]
-            if columna
-            in df_resumen_escalada.columns
-        ]
+                c1, c2, c3, c4 = st.columns(
+                    4
+                )
 
 
-        st.dataframe(
-            df_resumen_escalada[
-                columnas_mostrar
-            ],
-            use_container_width=True,
-            hide_index=True
-        )
+                series = fila.get(
+                    "Series/Boulders",
+                    0
+                )
 
+
+                movimientos = fila.get(
+                    "Movimientos",
+                    0
+                )
+
+
+                intentos = fila.get(
+                    "Intentos",
+                    0
+                )
+
+
+                rpe = fila.get(
+                    "RPE objetivo",
+                    0
+                )
+
+
+                c1.metric(
+                    "Series / Boulders",
+                    f"{series:g}"
+                    if isinstance(
+                        series,
+                        (int, float)
+                    )
+                    else series
+                )
+
+
+                c2.metric(
+                    "Movimientos",
+                    f"{movimientos:g}"
+                    if isinstance(
+                        movimientos,
+                        (int, float)
+                    )
+                    else movimientos
+                )
+
+
+                c3.metric(
+                    "Intentos",
+                    f"{intentos:g}"
+                    if isinstance(
+                        intentos,
+                        (int, float)
+                    )
+                    else intentos
+                )
+
+
+                c4.metric(
+                    "RPE",
+                    f"{rpe:g}"
+                    if isinstance(
+                        rpe,
+                        (int, float)
+                    )
+                    else rpe
+                )
+
+
+                st.divider()
+
+
+    # =====================================================
+    # VISTA COMPLETA
+    # =====================================================
 
     else:
 
-        st.info(
-            "No hay ejercicios de escalada "
-            "guardados en esta sesión."
-        )
+        if df_resumen_escalada.empty:
 
+            st.info(
+                "No hay ejercicios de escalada "
+                "guardados en esta sesión."
+            )
+
+        else:
+
+            columnas_mostrar = [
+                columna
+                for columna in [
+                    "Ejercicio",
+                    "Series/Boulders",
+                    "Movimientos",
+                    "Intentos",
+                    "RPE objetivo",
+                    "Volumen",
+                    "Carga",
+                ]
+                if columna
+                in df_resumen_escalada.columns
+            ]
+
+
+            st.dataframe(
+                df_resumen_escalada[
+                    columnas_mostrar
+                ],
+                use_container_width=True,
+                hide_index=True
+            )
+
+
+    # =====================================================
+    # RESUMEN DE CARGA ESCALADA
+    # =====================================================
 
     st.markdown(
-        "### Resumen de carga"
+        "### Carga planificada"
     )
 
 
@@ -4881,14 +5029,35 @@ elif pagina == "Resumen de sesión":
     )
 
 
+    intentos_plan = plan.get(
+        "Intentos",
+        0
+    )
+
+
+    volumen_plan = plan.get(
+        "Volumen",
+        0
+    )
+
+
+    rpe_plan = plan.get(
+        "RPE",
+        0
+    )
+
+
+    carga_plan = plan.get(
+        "Carga",
+        0
+    )
+
+
     c1.metric(
         "Intentos",
         int(
             round(
-                plan.get(
-                    "Intentos",
-                    0
-                )
+                intentos_plan
             )
         )
     )
@@ -4898,10 +5067,7 @@ elif pagina == "Resumen de sesión":
         "Volumen",
         int(
             round(
-                plan.get(
-                    "Volumen",
-                    0
-                )
+                volumen_plan
             )
         )
     )
@@ -4909,7 +5075,7 @@ elif pagina == "Resumen de sesión":
 
     c3.metric(
         "RPE objetivo",
-        f"{plan.get('RPE', 0):.1f}"
+        f"{float(rpe_plan):.1f}"
     )
 
 
@@ -4917,12 +5083,15 @@ elif pagina == "Resumen de sesión":
         "Carga",
         int(
             round(
-                plan.get(
-                    "Carga",
-                    0
-                )
+                carga_plan
             )
         )
+    )
+
+
+    st.caption(
+        "Volumen = movimientos × intentos totales. "
+        "Carga = volumen × RPE."
     )
 
 
@@ -4939,8 +5108,7 @@ elif pagina == "Resumen de sesión":
 
 
     acondicionamiento = plan.get(
-        "Acondicionamiento",
-        None
+        "Acondicionamiento"
     )
 
 
@@ -4960,10 +5128,15 @@ elif pagina == "Resumen de sesión":
         )
 
 
-        st.write(
-            f"**Momento:** {momento}"
+        st.markdown(
+            f"**Momento respecto a la escalada:** "
+            f"{momento}"
         )
 
+
+        # =================================================
+        # EJERCICIOS FÍSICOS
+        # =================================================
 
         ejercicios_fisico = (
             acondicionamiento.get(
@@ -4973,63 +5146,128 @@ elif pagina == "Resumen de sesión":
         )
 
 
-        if ejercicios_fisico:
+        if isinstance(
+            ejercicios_fisico,
+            pd.DataFrame
+        ):
 
-            if isinstance(
-                ejercicios_fisico,
-                pd.DataFrame
+            df_fisico_resumen = (
+                ejercicios_fisico.copy()
+            )
+
+
+        elif isinstance(
+            ejercicios_fisico,
+            list
+        ):
+
+            if (
+                ejercicios_fisico
+                and
+                isinstance(
+                    ejercicios_fisico[0],
+                    dict
+                )
             ):
 
+                df_fisico_resumen = pd.DataFrame(
+                    ejercicios_fisico
+                )
+
+            else:
+
+                df_fisico_resumen = pd.DataFrame(
+                    {
+                        "Ejercicio":
+                            ejercicios_fisico
+                    }
+                )
+
+
+        else:
+
+            df_fisico_resumen = pd.DataFrame()
+
+
+        if not df_fisico_resumen.empty:
+
+            if vista_coach:
+
+                for indice, fila in (
+                    df_fisico_resumen
+                    .reset_index(
+                        drop=True
+                    )
+                    .iterrows()
+                ):
+
+                    nombre = fila.get(
+                        "Ejercicio",
+                        f"Ejercicio {indice + 1}"
+                    )
+
+
+                    st.markdown(
+                        f"**{indice + 1}. {nombre}**"
+                    )
+
+
+                    datos = []
+
+
+                    for columna in [
+                        "Series",
+                        "Repeticiones",
+                        "Reps",
+                        "Tiempo",
+                        "Carga",
+                        "RPE",
+                        "Descanso",
+                    ]:
+
+                        if (
+                            columna
+                            in df_fisico_resumen.columns
+                        ):
+
+                            valor = fila.get(
+                                columna
+                            )
+
+
+                            if pd.notna(
+                                valor
+                            ):
+
+                                datos.append(
+                                    f"{columna}: {valor}"
+                                )
+
+
+                    if datos:
+
+                        st.caption(
+                            " | ".join(
+                                datos
+                            )
+                        )
+
+
+            else:
+
                 st.dataframe(
-                    ejercicios_fisico,
+                    df_fisico_resumen,
                     use_container_width=True,
                     hide_index=True
                 )
 
 
-            elif isinstance(
-                ejercicios_fisico,
-                list
-            ):
+        else:
 
-                for ejercicio in ejercicios_fisico:
-
-                    if isinstance(
-                        ejercicio,
-                        dict
-                    ):
-
-                        nombre = ejercicio.get(
-                            "Ejercicio",
-                            "Ejercicio"
-                        )
-
-
-                        series = ejercicio.get(
-                            "Series",
-                            ""
-                        )
-
-
-                        if series != "":
-
-                            st.write(
-                                f"• {nombre} — "
-                                f"{series} series"
-                            )
-
-                        else:
-
-                            st.write(
-                                f"• {nombre}"
-                            )
-
-
-                    else:
-
-                        st.write(
-                            f"• {ejercicio}"
-                        )
+            st.info(
+                "No hay ejercicios físicos "
+                "guardados en la planeación."
+            )
 
 
         # =================================================
@@ -5038,8 +5276,7 @@ elif pagina == "Resumen de sesión":
 
         compatibilidad = (
             acondicionamiento.get(
-                "Compatibilidad",
-                None
+                "Compatibilidad"
             )
         )
 
@@ -5047,7 +5284,7 @@ elif pagina == "Resumen de sesión":
         if compatibilidad:
 
             st.markdown(
-                "### Compatibilidad con escalada"
+                "### Compatibilidad"
             )
 
 
@@ -5058,28 +5295,31 @@ elif pagina == "Resumen de sesión":
 
 
             puntuacion = compatibilidad.get(
-                "Puntuación",
-                None
+                "Puntuación"
             )
 
 
+            estado_mayusculas = str(
+                estado
+            ).upper()
+
+
             if (
-                "COMPATIBLE"
-                in str(
-                    estado
-                ).upper()
+                "ALTA"
+                in estado_mayusculas
+                or
+                "INTERFERENCIA"
+                in estado_mayusculas
             ):
 
-                st.success(
-                    f"🟢 {estado}"
+                st.error(
+                    f"🔴 {estado}"
                 )
 
 
             elif (
                 "REVISAR"
-                in str(
-                    estado
-                ).upper()
+                in estado_mayusculas
             ):
 
                 st.warning(
@@ -5089,16 +5329,58 @@ elif pagina == "Resumen de sesión":
 
             else:
 
-                st.error(
-                    f"🔴 {estado}"
+                st.success(
+                    f"🟢 {estado}"
                 )
 
 
             if puntuacion is not None:
 
                 st.caption(
-                    f"Puntuación de interferencia: "
+                    "Puntuación de interferencia: "
                     f"{puntuacion}"
+                )
+
+
+        # =================================================
+        # CARGA POR ZONAS
+        # =================================================
+
+        carga_zonas = (
+            acondicionamiento.get(
+                "Carga zonas"
+            )
+        )
+
+
+        if carga_zonas:
+
+            st.markdown(
+                "### Carga física por zonas"
+            )
+
+
+            if isinstance(
+                carga_zonas,
+                dict
+            ):
+
+                df_zonas = pd.DataFrame(
+                    [
+                        {
+                            "Zona": zona,
+                            "Carga": carga
+                        }
+                        for zona, carga
+                        in carga_zonas.items()
+                    ]
+                )
+
+
+                st.dataframe(
+                    df_zonas,
+                    use_container_width=True,
+                    hide_index=True
                 )
 
 
@@ -5106,7 +5388,7 @@ elif pagina == "Resumen de sesión":
 
 
     # =====================================================
-    # ORDEN DE LA SESIÓN
+    # ORDEN OPERATIVO DE LA SESIÓN
     # =====================================================
 
     st.subheader(
@@ -5114,23 +5396,134 @@ elif pagina == "Resumen de sesión":
     )
 
 
-    st.write(
-        f"""
-        **1. Escalada**
-        
-        {plan.get("Tipo", "-")}
-        
-        **2. Acondicionamiento físico**
-        
-        {
-            acondicionamiento.get("Momento", "-")
-            if acondicionamiento
-            else "Sin planificar"
-        }
-        
-        **3. Registro de resultados**
-        """
+    if acondicionamiento:
+
+        momento_texto = str(
+            acondicionamiento.get(
+                "Momento",
+                ""
+            )
+        ).lower()
+
+
+        if "antes" in momento_texto:
+
+            st.markdown(
+                """
+                **1. 🏋️ Acondicionamiento físico**  
+                **2. 🧗 Escalada**  
+                **3. 📊 Registrar sesión**
+                """
+            )
+
+
+        elif (
+            "después" in momento_texto
+            or
+            "despues" in momento_texto
+        ):
+
+            st.markdown(
+                """
+                **1. 🧗 Escalada**  
+                **2. 🏋️ Acondicionamiento físico**  
+                **3. 📊 Registrar sesión**
+                """
+            )
+
+
+        else:
+
+            st.markdown(
+                """
+                **1. 🧗 Escalada**  
+                **2. 🏋️ Acondicionamiento físico**  
+                **3. 📊 Registrar sesión**
+                """
+            )
+
+
+    else:
+
+        st.markdown(
+            """
+            **1. 🧗 Escalada**  
+            **2. 📊 Registrar sesión**
+            """
+        )
+
+
+    st.divider()
+
+
+    # =====================================================
+    # ESTADO DE LA SESIÓN
+    # =====================================================
+
+    st.subheader(
+        "Estado de la sesión"
     )
+
+
+    if st.session_state.get(
+        "sesion_lista_para_registrar",
+        False
+    ):
+
+        st.success(
+            "✅ Esta sesión está marcada como lista "
+            "para realizarse y registrarse."
+        )
+
+
+    else:
+
+        if st.button(
+            "✅ Usar esta sesión",
+            type="primary",
+            use_container_width=True
+        ):
+
+            st.session_state[
+                "sesion_lista_para_registrar"
+            ] = True
+
+
+            st.success(
+                "Sesión confirmada. Ya está lista "
+                "para realizarse y después registrar "
+                "los resultados."
+            )
+
+
+            st.rerun()
+
+
+    # =====================================================
+    # RESUMEN FINAL PARA COACH
+    # =====================================================
+
+    if vista_coach:
+
+        st.divider()
+
+        st.subheader(
+            "🎯 Resumen rápido del coach"
+        )
+
+
+        st.markdown(
+            f"""
+            **Semana:** {plan.get("Semana", "-")}  
+            **Sesión:** {plan.get("Sesión", "-")}  
+            **Bloque:** {plan.get("Bloque", "-")}  
+            **Tipo:** {plan.get("Tipo", "-")}  
+            **Intentos planificados:** {int(round(intentos_plan))}  
+            **Volumen planificado:** {int(round(volumen_plan))}  
+            **RPE objetivo:** {float(rpe_plan):.1f}  
+            **Carga planificada:** {int(round(carga_plan))}
+            """
+        )
 # =========================================================
 # ACONDICIONAMIENTO FÍSICO
 # =========================================================
