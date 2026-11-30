@@ -3317,70 +3317,55 @@ elif pagina == "Planear sesión":
             )
 
 
-# =================================================
-# NORMALIZAR NOMBRES PARA EVITAR ERRORES DE MATCH
-# =================================================
+        # =================================================
+        # NORMALIZAR NOMBRES PARA EVITAR ERRORES DE MATCH
+        # =================================================
 
-import unicodedata
+        import unicodedata
 
 
-def normalizar_nombre(texto):
+        def normalizar_nombre(texto):
 
-    texto = limpiar_texto(
-        texto
-    )
+            texto = limpiar_texto(
+                texto
+            )
 
-    texto = texto.lower()
+            texto = texto.lower()
 
-    texto = unicodedata.normalize(
-        "NFKD",
-        texto
-    )
+            texto = unicodedata.normalize(
+                "NFKD",
+                texto
+            )
 
-    texto = "".join(
-        caracter
-        for caracter in texto
-        if not unicodedata.combining(
-            caracter
+            texto = "".join(
+                caracter
+                for caracter in texto
+                if not unicodedata.combining(
+                    caracter
+                )
+            )
+
+            texto = " ".join(
+                texto.split()
+            )
+
+            return texto
+
+
+        df_carga[
+            "Ejercicio normalizado"
+        ] = (
+            df_carga[
+                "Ejercicio"
+            ]
+            .apply(
+                normalizar_nombre
+            )
         )
-    )
-
-    texto = " ".join(
-        texto.split()
-    )
-
-    return texto
-
-
-df_carga[
-    "Ejercicio normalizado"
-] = (
-    df_carga[
-        "Ejercicio"
-    ]
-    .apply(
-        normalizar_nombre
-    )
-)
 
 
         # =================================================
         # CREAR PLAN POR EJERCICIO
-        #
-        # IMPORTANTE:
-        #
-        # Intentos ya representa los intentos TOTALES.
-        #
-        # Ejemplo:
-        #
-        # 5 boulders × 5 intentos
-        # = 25 intentos totales.
-        #
-        # NO volvemos a multiplicar por Series/Boulders.
-        #
-        # Volumen = Movimientos × Intentos
-        #
-        # Carga = Volumen × RPE
         # =================================================
 
         filas_plan = []
@@ -3389,18 +3374,19 @@ df_carga[
         ejercicios_sin_carga = []
 
 
-        for ejercicio in seleccion:
+                for ejercicio in seleccion:
+
             coincidencia_carga = (
-    df_carga[
-        df_carga[
-            "Ejercicio normalizado"
-        ]
-        ==
-        normalizar_nombre(
-            ejercicio
-        )
-    ]
-)
+                df_carga[
+                    df_carga[
+                        "Ejercicio normalizado"
+                    ]
+                    ==
+                    normalizar_nombre(
+                        ejercicio
+                    )
+                ]
+            )
 
 
             if coincidencia_carga.empty:
