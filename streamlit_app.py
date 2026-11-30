@@ -117,6 +117,163 @@ def leer_hoja(nombre_hoja, spreadsheet_id=SPREADSHEET_ID, header=0):
 
     return df
 
+# =========================================================
+# OBTENER DESCRIPCIONES DE EJERCICIOS
+# =========================================================
+
+def obtener_descripciones_ejercicios(
+    bloque,
+    tipo_sesion
+):
+
+    try:
+
+        df_lista = leer_hoja(
+            HOJAS_EJERCICIOS[
+                int(bloque)
+            ]
+        )
+
+    except Exception:
+
+        return {}
+
+
+    if df_lista.empty:
+
+        return {}
+
+
+    # =====================================================
+    # LIMPIAR NOMBRES DE COLUMNAS
+    # =====================================================
+
+    df_lista.columns = [
+        limpiar_texto(
+            columna
+        )
+        for columna in df_lista.columns
+    ]
+
+
+    if "Tipo de sesión" not in df_lista.columns:
+
+        return {}
+
+
+    columnas_opciones = [
+        columna
+        for columna in [
+            "Opción 1",
+            "Opción 2",
+            "Opción 3",
+            "Opción 4",
+            "Opción 5",
+        ]
+        if columna in df_lista.columns
+    ]
+
+
+    if not columnas_opciones:
+
+        return {}
+
+
+    tipo_buscado = limpiar_texto(
+        tipo_sesion
+    ).lower()
+
+
+    descripciones = {}
+
+
+    # =====================================================
+    # BUSCAR FILA DEL TIPO DE SESIÓN
+    #
+    # La fila siguiente contiene las descripciones
+    # =====================================================
+
+    for indice in range(
+        len(
+            df_lista
+        )
+    ):
+
+        tipo_actual = limpiar_texto(
+            df_lista.iloc[
+                indice
+            ].get(
+                "Tipo de sesión",
+                ""
+            )
+        )
+
+
+        if (
+            tipo_actual.lower()
+            ==
+            tipo_buscado
+        ):
+
+            # =============================================
+            # NECESITAMOS QUE EXISTA LA FILA SIGUIENTE
+            # =============================================
+
+            if (
+                indice + 1
+                >=
+                len(
+                    df_lista
+                )
+            ):
+
+                break
+
+
+            fila_nombres = (
+                df_lista.iloc[
+                    indice
+                ]
+            )
+
+
+            fila_descripciones = (
+                df_lista.iloc[
+                    indice + 1
+                ]
+            )
+
+
+            for columna in columnas_opciones:
+
+                nombre = limpiar_texto(
+                    fila_nombres.get(
+                        columna,
+                        ""
+                    )
+                )
+
+
+                descripcion = limpiar_texto(
+                    fila_descripciones.get(
+                        columna,
+                        ""
+                    )
+                )
+
+
+                if nombre:
+
+                    descripciones[
+                        nombre
+                    ] = descripcion
+
+
+            break
+
+
+    return descripciones
+
 
 def obtener_access_token():
     try:
@@ -4839,6 +4996,22 @@ elif pagina == "Resumen de sesión":
         "Ejercicios detalle",
         []
     )
+        # =====================================================
+    # DESCRIPCIONES DE LOS EJERCICIOS
+    # =====================================================
+
+    descripciones_ejercicios = (
+        obtener_descripciones_ejercicios(
+            bloque=plan.get(
+                "Bloque",
+                1
+            ),
+            tipo_sesion=plan.get(
+                "Tipo",
+                ""
+            )
+        )
+    )
 
 
     if isinstance(
@@ -4854,6 +5027,28 @@ elif pagina == "Resumen de sesión":
 
         df_resumen_escalada = pd.DataFrame(
             ejercicios_detalle
+        )
+            # =====================================================
+    # AGREGAR DESCRIPCIÓN A CADA EJERCICIO
+    # =====================================================
+
+    if not df_resumen_escalada.empty:
+
+        df_resumen_escalada[
+            "Descripción"
+        ] = (
+            df_resumen_escalada[
+                "Ejercicio"
+            ]
+            .apply(
+                lambda ejercicio:
+                    descripciones_ejercicios.get(
+                        limpiar_texto(
+                            ejercicio
+                        ),
+                        ""
+                    )
+            )
         )
 
 
@@ -4897,6 +5092,27 @@ elif pagina == "Resumen de sesión":
                 st.markdown(
                     f"### {indice + 1}. {ejercicio}"
                 )
+                                descripcion = fila.get(
+                    "Descripción",
+                    ""
+                )
+
+
+                if (
+                    pd.notna(
+                        descripcion
+                    )
+                    and
+                    limpiar_texto(
+                        descripcion
+                    )
+                ):
+
+                    st.info(
+                        limpiar_texto(
+                            descripcion
+                        )
+                    )
 
 
                 c1, c2, c3, c4 = st.columns(
