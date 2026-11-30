@@ -5210,6 +5210,7 @@ elif pagina == "Resumen de sesión":
                 columna
                 for columna in [
                     "Ejercicio",
+                    "Descripción",
                     "Series/Boulders",
                     "Movimientos",
                     "Intentos",
