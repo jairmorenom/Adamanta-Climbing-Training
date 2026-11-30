@@ -2696,6 +2696,7 @@ pagina = st.sidebar.radio(
     [
         "Inicio",
         "Planear sesión",
+        "Resumen de sesión",
         "Acondicionamiento físico",
         "Registrar sesión",
         "Seguimiento",
@@ -4736,6 +4737,401 @@ elif pagina == "Planear sesión":
                 "en la hoja de carga."
             )
             # =========================================================
+# RESUMEN DE SESIÓN
+# =========================================================
+
+elif pagina == "Resumen de sesión":
+
+    st.title("📋 Resumen de sesión")
+
+    plan = st.session_state.get(
+        "sesion_planificada"
+    )
+
+
+    if not plan:
+
+        st.warning(
+            "Primero debes planear una sesión."
+        )
+
+        st.info(
+            "Ve a 'Planear sesión' para crear "
+            "la sesión de escalada."
+        )
+
+        st.stop()
+
+
+    # =====================================================
+    # INFORMACIÓN GENERAL
+    # =====================================================
+
+    st.subheader(
+        "Información general"
+    )
+
+
+    col1, col2, col3, col4 = st.columns(
+        4
+    )
+
+
+    col1.metric(
+        "Semana",
+        plan.get(
+            "Semana",
+            "-"
+        )
+    )
+
+
+    col2.metric(
+        "Sesión",
+        plan.get(
+            "Sesión",
+            "-"
+        )
+    )
+
+
+    col3.metric(
+        "Bloque",
+        plan.get(
+            "Bloque",
+            "-"
+        )
+    )
+
+
+    col4.metric(
+        "Tipo",
+        plan.get(
+            "Tipo",
+            "-"
+        )
+    )
+
+
+    st.divider()
+
+
+    # =====================================================
+    # ESCALADA
+    # =====================================================
+
+    st.subheader(
+        "🧗 Escalada"
+    )
+
+
+    ejercicios_detalle = plan.get(
+        "Ejercicios detalle",
+        []
+    )
+
+
+    if ejercicios_detalle:
+
+        df_resumen_escalada = pd.DataFrame(
+            ejercicios_detalle
+        )
+
+
+        columnas_mostrar = [
+            columna
+            for columna in [
+                "Ejercicio",
+                "Series/Boulders",
+                "Movimientos",
+                "Intentos",
+                "RPE objetivo",
+                "Volumen",
+                "Carga",
+            ]
+            if columna
+            in df_resumen_escalada.columns
+        ]
+
+
+        st.dataframe(
+            df_resumen_escalada[
+                columnas_mostrar
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+
+    else:
+
+        st.info(
+            "No hay ejercicios de escalada "
+            "guardados en esta sesión."
+        )
+
+
+    st.markdown(
+        "### Resumen de carga"
+    )
+
+
+    c1, c2, c3, c4 = st.columns(
+        4
+    )
+
+
+    c1.metric(
+        "Intentos",
+        int(
+            round(
+                plan.get(
+                    "Intentos",
+                    0
+                )
+            )
+        )
+    )
+
+
+    c2.metric(
+        "Volumen",
+        int(
+            round(
+                plan.get(
+                    "Volumen",
+                    0
+                )
+            )
+        )
+    )
+
+
+    c3.metric(
+        "RPE objetivo",
+        f"{plan.get('RPE', 0):.1f}"
+    )
+
+
+    c4.metric(
+        "Carga",
+        int(
+            round(
+                plan.get(
+                    "Carga",
+                    0
+                )
+            )
+        )
+    )
+
+
+    st.divider()
+
+
+    # =====================================================
+    # ACONDICIONAMIENTO FÍSICO
+    # =====================================================
+
+    st.subheader(
+        "🏋️ Acondicionamiento físico"
+    )
+
+
+    acondicionamiento = plan.get(
+        "Acondicionamiento",
+        None
+    )
+
+
+    if not acondicionamiento:
+
+        st.info(
+            "Esta sesión todavía no tiene "
+            "acondicionamiento físico planeado."
+        )
+
+
+    else:
+
+        momento = acondicionamiento.get(
+            "Momento",
+            "-"
+        )
+
+
+        st.write(
+            f"**Momento:** {momento}"
+        )
+
+
+        ejercicios_fisico = (
+            acondicionamiento.get(
+                "Ejercicios",
+                []
+            )
+        )
+
+
+        if ejercicios_fisico:
+
+            if isinstance(
+                ejercicios_fisico,
+                pd.DataFrame
+            ):
+
+                st.dataframe(
+                    ejercicios_fisico,
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+
+            elif isinstance(
+                ejercicios_fisico,
+                list
+            ):
+
+                for ejercicio in ejercicios_fisico:
+
+                    if isinstance(
+                        ejercicio,
+                        dict
+                    ):
+
+                        nombre = ejercicio.get(
+                            "Ejercicio",
+                            "Ejercicio"
+                        )
+
+
+                        series = ejercicio.get(
+                            "Series",
+                            ""
+                        )
+
+
+                        if series != "":
+
+                            st.write(
+                                f"• {nombre} — "
+                                f"{series} series"
+                            )
+
+                        else:
+
+                            st.write(
+                                f"• {nombre}"
+                            )
+
+
+                    else:
+
+                        st.write(
+                            f"• {ejercicio}"
+                        )
+
+
+        # =================================================
+        # COMPATIBILIDAD
+        # =================================================
+
+        compatibilidad = (
+            acondicionamiento.get(
+                "Compatibilidad",
+                None
+            )
+        )
+
+
+        if compatibilidad:
+
+            st.markdown(
+                "### Compatibilidad con escalada"
+            )
+
+
+            estado = compatibilidad.get(
+                "Estado",
+                ""
+            )
+
+
+            puntuacion = compatibilidad.get(
+                "Puntuación",
+                None
+            )
+
+
+            if (
+                "COMPATIBLE"
+                in str(
+                    estado
+                ).upper()
+            ):
+
+                st.success(
+                    f"🟢 {estado}"
+                )
+
+
+            elif (
+                "REVISAR"
+                in str(
+                    estado
+                ).upper()
+            ):
+
+                st.warning(
+                    f"🟡 {estado}"
+                )
+
+
+            else:
+
+                st.error(
+                    f"🔴 {estado}"
+                )
+
+
+            if puntuacion is not None:
+
+                st.caption(
+                    f"Puntuación de interferencia: "
+                    f"{puntuacion}"
+                )
+
+
+    st.divider()
+
+
+    # =====================================================
+    # ORDEN DE LA SESIÓN
+    # =====================================================
+
+    st.subheader(
+        "📝 Orden de la sesión"
+    )
+
+
+    st.write(
+        f"""
+        **1. Escalada**
+        
+        {plan.get("Tipo", "-")}
+        
+        **2. Acondicionamiento físico**
+        
+        {
+            acondicionamiento.get("Momento", "-")
+            if acondicionamiento
+            else "Sin planificar"
+        }
+        
+        **3. Registro de resultados**
+        """
+    )
+# =========================================================
 # ACONDICIONAMIENTO FÍSICO
 # =========================================================
 
