@@ -3315,9 +3315,7 @@ elif pagina == "Planear sesión":
                 ],
                 errors="coerce"
             )
-
-
-        # =================================================
+                    # =================================================
         # NORMALIZAR NOMBRES PARA EVITAR ERRORES DE MATCH
         # =================================================
 
@@ -3370,11 +3368,10 @@ elif pagina == "Planear sesión":
 
         filas_plan = []
 
-
         ejercicios_sin_carga = []
 
 
-                for ejercicio in seleccion:
+        for ejercicio in seleccion:
 
             coincidencia_carga = (
                 df_carga[
@@ -3439,28 +3436,24 @@ elif pagina == "Planear sesión":
             if pd.isna(
                 series_boulders
             ):
-
                 series_boulders = 0
 
 
             if pd.isna(
                 movimientos
             ):
-
                 movimientos = 0
 
 
             if pd.isna(
                 intentos
             ):
-
                 intentos = 0
 
 
             if pd.isna(
                 rpe_objetivo
             ):
-
                 rpe_objetivo = 0
 
 
@@ -3524,7 +3517,6 @@ elif pagina == "Planear sesión":
                         ),
                 }
             )
-
 
         # =================================================
         # EJERCICIOS SIN DATOS DE CARGA
