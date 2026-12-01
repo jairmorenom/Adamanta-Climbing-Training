@@ -3181,15 +3181,14 @@ if pagina == "Inicio":
         "Sesiones por semana",
         4
     )
-
-
+    
     col3.metric(
-        "Alumnos",
-        len(
-            alumnos
-        )
+    "Alumnos",
+    len(
+        df_alumnos_grupo
     )
-
+)
+    
 
     st.divider()
 
@@ -3198,17 +3197,14 @@ if pagina == "Inicio":
         "Alumnos"
     )
 
-
+    
     st.dataframe(
-        pd.DataFrame(
-            {
-                "Alumno":
-                    alumnos
-            }
-        ),
-        use_container_width=True,
-        hide_index=True
-    )
+    df_alumnos_grupo[
+        ["Alumno"]
+    ],
+    use_container_width=True,
+    hide_index=True
+)
 
 
 # =========================================================
