@@ -11683,69 +11683,69 @@ elif pagina == "Seguimiento":
     )
     grafica_carga_tipo = (
     alt.Chart(
-        perfil_tipo
-    )
-    .mark_bar()
-    .encode(
+            perfil_tipo
+        )
+        .mark_bar()
+        .encode(
 
-        x=alt.X(
-            "Carga real:Q",
-            title="Carga real"
-        ),
-
-        y=alt.Y(
-            "Tipo de sesión:N",
-            title="",
-            sort="-x"
-        ),
-
-        tooltip=[
-            alt.Tooltip(
-                "Tipo de sesión:N",
-                title="Tipo"
-            ),
-
-            alt.Tooltip(
-                "Intentos reales:Q",
-                title="Intentos",
-                format=".0f"
-            ),
-
-            alt.Tooltip(
-                "Volumen real:Q",
-                title="Volumen",
-                format=".0f"
-            ),
-
-            alt.Tooltip(
+            x=alt.X(
                 "Carga real:Q",
-                title="Carga",
-                format=".0f"
+                title="Carga real"
             ),
 
-            alt.Tooltip(
-                "RPE real:Q",
-                title="RPE",
-                format=".1f"
+            y=alt.Y(
+                "Tipo de sesión:N",
+                title="",
+                sort="-x"
             ),
-        ]
-    )
-    .properties(
-        height=min(
-            320,
-            max(
-                220,
-                len(perfil_tipo) * 32
+
+            tooltip=[
+                alt.Tooltip(
+                    "Tipo de sesión:N",
+                    title="Tipo"
+                ),
+
+                alt.Tooltip(
+                    "Intentos reales:Q",
+                    title="Intentos",
+                    format=".0f"
+                ),
+
+                alt.Tooltip(
+                    "Volumen real:Q",
+                    title="Volumen",
+                    format=".0f"
+                ),
+
+                alt.Tooltip(
+                    "Carga real:Q",
+                    title="Carga",
+                    format=".0f"
+                ),
+
+                alt.Tooltip(
+                    "RPE real:Q",
+                    title="RPE",
+                    format=".1f"
+                ),
+            ]
+        )
+        .properties(
+            height=min(
+                320,
+                max(
+                    220,
+                    len(perfil_tipo) * 32
+                )
             )
         )
     )
-)
 
 
-st.altair_chart(
-    grafica_carga_tipo,
-    use_container_width=True
-)
+    st.altair_chart(
+        grafica_carga_tipo,
+        use_container_width=True
+    )
     # =====================================================
     # TABLA POR TIPO
     # =====================================================
