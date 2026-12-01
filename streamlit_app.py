@@ -8538,29 +8538,31 @@ elif pagina == "Seguimiento":
     df_historial = leer_hoja(
         "Historial semanal"
     )
+
+
     if "Grupo" in df_historial.columns:
 
-    df_historial[
-        "Grupo"
-    ] = (
         df_historial[
             "Grupo"
-        ]
-        .astype(str)
-        .str.strip()
-    )
-
-
-    df_historial = (
-        df_historial[
+        ] = (
             df_historial[
                 "Grupo"
             ]
-            ==
-            grupo_seleccionado
-        ]
-        .copy()
-    )
+            .astype(str)
+            .str.strip()
+        )
+
+
+        df_historial = (
+            df_historial[
+                df_historial[
+                    "Grupo"
+                ]
+                ==
+                grupo_seleccionado
+            ]
+            .copy()
+        )
 
 
     columnas_numericas = [
@@ -8594,7 +8596,6 @@ elif pagina == "Seguimiento":
     # =====================================================
     # SELECCIÓN DE BLOQUE
     # =====================================================
-
     bloque_analisis = st.selectbox(
         "Bloque",
         [
