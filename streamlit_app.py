@@ -814,6 +814,49 @@ st.markdown(
         }
 
     }
+    /* =====================================================
+   GRÁFICAS
+   ===================================================== */
+
+[data-testid="stVegaLiteChart"] {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+[data-testid="stVegaLiteChart"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+[data-testid="stVegaLiteChart"] .vega-embed {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+
+/* =====================================================
+   GRÁFICAS EN CELULAR
+   ===================================================== */
+
+@media (max-width: 768px) {
+
+    [data-testid="stVegaLiteChart"] {
+        width: calc(100vw - 1.7rem) !important;
+        max-width: calc(100vw - 1.7rem) !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    [data-testid="stVegaLiteChart"] .vega-embed {
+        width: 100% !important;
+    }
+
+    [data-testid="stVegaLiteChart"] canvas,
+    [data-testid="stVegaLiteChart"] svg {
+        max-width: 100% !important;
+    }
+
+}
 
     </style>
     """,
