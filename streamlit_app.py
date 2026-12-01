@@ -965,13 +965,14 @@ def calcular_compatibilidad(
         "Demanda escalada":
             demanda,
     }
-    # =========================================================
+# =========================================================
 # GUARDAR HISTORIAL FÍSICO
 # =========================================================
 
 def guardar_historial_fisico(
     semana,
     sesion,
+    grupo,
     alumno,
     tipo_sesion,
     tipo_fisico,
@@ -1001,6 +1002,7 @@ def guardar_historial_fisico(
             valor,
             dict
         ):
+
             valor = valor.get(
                 "Carga",
                 0
@@ -1011,43 +1013,86 @@ def guardar_historial_fisico(
             errors="coerce"
         )
 
-        if pd.isna(valor):
+        if pd.isna(
+            valor
+        ):
+
             return 0.0
 
-        return float(valor)
+        return float(
+            valor
+        )
 
+
+    # =====================================================
+    # NUEVA FILA
+    # =====================================================
 
     nueva_fila = [
 
-        int(semana),
+        int(
+            semana
+        ),
 
-        int(sesion),
+        int(
+            sesion
+        ),
 
-        str(alumno),
+        str(
+            grupo
+        ),
 
-        str(tipo_sesion),
+        str(
+            alumno
+        ),
 
-        str(tipo_fisico),
+        str(
+            tipo_sesion
+        ),
 
-        str(momento),
+        str(
+            tipo_fisico
+        ),
 
-        str(ejercicio),
+        str(
+            momento
+        ),
 
-        int(series_planificadas),
+        str(
+            ejercicio
+        ),
 
-        int(series_reales),
+        int(
+            series_planificadas
+        ),
 
-        int(repeticiones_planificadas),
+        int(
+            series_reales
+        ),
 
-        int(repeticiones_reales),
+        int(
+            repeticiones_planificadas
+        ),
 
-        float(carga_externa_planificada),
+        int(
+            repeticiones_reales
+        ),
 
-        float(carga_externa_real),
+        float(
+            carga_externa_planificada
+        ),
 
-        float(rpe_planificado),
+        float(
+            carga_externa_real
+        ),
 
-        float(rpe_real),
+        float(
+            rpe_planificado
+        ),
+
+        float(
+            rpe_real
+        ),
 
         obtener_carga_zona(
             "Dedos"
@@ -1077,11 +1122,19 @@ def guardar_historial_fisico(
             "Piernas / cadera"
         ),
 
-        str(compatibilidad),
+        str(
+            compatibilidad
+        ),
 
-        float(puntaje_interferencia)
+        float(
+            puntaje_interferencia
+        )
     ]
 
+
+    # =====================================================
+    # HOJA DE HISTORIAL
+    # =====================================================
 
     nombre_hoja = (
         HOJAS_FISICO[
@@ -1091,19 +1144,28 @@ def guardar_historial_fisico(
 
 
     valores = sheets_get_fisico(
-        f"'{nombre_hoja}'!A:X"
+        f"'{nombre_hoja}'!A:Y"
     )
 
 
     fila_encontrada = None
 
 
+    # =====================================================
+    # BUSCAR REGISTRO EXISTENTE
+    #
+    # SEMANA + SESIÓN + GRUPO + ALUMNO + EJERCICIO
+    # =====================================================
+
     for numero_fila, fila in enumerate(
         valores[1:],
         start=2
     ):
 
-        if len(fila) < 7:
+        if len(
+            fila
+        ) < 8:
+
             continue
 
 
@@ -1115,20 +1177,23 @@ def guardar_historial_fisico(
                 )
             )
 
+
             sesion_existente = int(
                 float(
                     fila[1]
                 )
             )
 
+
         except (
             ValueError,
             TypeError
         ):
+
             continue
 
 
-        alumno_existente = (
+        grupo_existente = (
             str(
                 fila[2]
             )
@@ -1137,9 +1202,18 @@ def guardar_historial_fisico(
         )
 
 
+        alumno_existente = (
+            str(
+                fila[3]
+            )
+            .strip()
+            .lower()
+        )
+
+
         ejercicio_existente = (
             str(
-                fila[6]
+                fila[7]
             )
             .strip()
             .lower()
@@ -1149,19 +1223,35 @@ def guardar_historial_fisico(
         if (
             semana_existente
             ==
-            int(semana)
+            int(
+                semana
+            )
 
             and
 
             sesion_existente
             ==
-            int(sesion)
+            int(
+                sesion
+            )
+
+            and
+
+            grupo_existente
+            ==
+            str(
+                grupo
+            )
+            .strip()
+            .lower()
 
             and
 
             alumno_existente
             ==
-            str(alumno)
+            str(
+                alumno
+            )
             .strip()
             .lower()
 
@@ -1169,7 +1259,9 @@ def guardar_historial_fisico(
 
             ejercicio_existente
             ==
-            str(ejercicio)
+            str(
+                ejercicio
+            )
             .strip()
             .lower()
         ):
@@ -1181,12 +1273,16 @@ def guardar_historial_fisico(
             break
 
 
+    # =====================================================
+    # ACTUALIZAR REGISTRO EXISTENTE
+    # =====================================================
+
     if fila_encontrada:
 
         sheets_update_fisico(
             (
                 f"'{nombre_hoja}'!"
-                f"A{fila_encontrada}:X{fila_encontrada}"
+                f"A{fila_encontrada}:Y{fila_encontrada}"
             ),
             [
                 nueva_fila
@@ -1196,8 +1292,12 @@ def guardar_historial_fisico(
         return "actualizado"
 
 
+    # =====================================================
+    # CREAR NUEVO REGISTRO
+    # =====================================================
+
     sheets_append_fisico(
-        f"'{nombre_hoja}'!A:X",
+        f"'{nombre_hoja}'!A:Y",
         [
             nueva_fila
         ]
@@ -8364,14 +8464,16 @@ elif pagina == "Registrar sesión":
                             ]
                         )
 
-
-                        accion_fisica = (
+                                                accion_fisica = (
                             guardar_historial_fisico(
                                 plan[
                                     "Semana"
                                 ],
                                 plan[
                                     "Sesión"
+                                ],
+                                plan[
+                                    "Grupo"
                                 ],
                                 registro_fisico[
                                     "Alumno"
@@ -8421,8 +8523,7 @@ elif pagina == "Registrar sesión":
                                 ]
                             )
                         )
-
-
+                        
                         if accion_fisica == "creado":
 
                             guardados_fisicos += 1
@@ -11396,13 +11497,46 @@ elif pagina == "Vista grupo":
 
     try:
 
-        df_fisico_grupo = leer_hoja(
-            HOJAS_FISICO[
-                "historial"
-            ],
-            SPREADSHEET_ID_FISICO
+    df_fisico_grupo = leer_hoja(
+        HOJAS_FISICO[
+            "historial"
+        ],
+        SPREADSHEET_ID_FISICO
+    )
+
+
+    # =====================================================
+    # FILTRAR HISTORIAL FÍSICO POR GRUPO
+    # =====================================================
+
+    if "Grupo" in df_fisico_grupo.columns:
+
+        df_fisico_grupo[
+            "Grupo"
+        ] = (
+            df_fisico_grupo[
+                "Grupo"
+            ]
+            .astype(str)
+            .str.strip()
         )
 
+
+        df_fisico_grupo = (
+            df_fisico_grupo[
+                df_fisico_grupo[
+                    "Grupo"
+                ]
+                .str.lower()
+                ==
+                str(
+                    grupo_seleccionado
+                )
+                .strip()
+                .lower()
+            ]
+            .copy()
+        )
 
         if df_fisico_grupo.empty:
 
