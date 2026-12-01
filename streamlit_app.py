@@ -12444,9 +12444,7 @@ elif pagina == "Vista grupo":
     # =====================================================
     # HEATMAP
     # =====================================================
-
     st.divider()
-
 
     st.subheader(
         "Heatmap del grupo"
@@ -12466,7 +12464,8 @@ elif pagina == "Vista grupo":
         placeholder="Selecciona una métrica...",
         key="metrica_heatmap"
     )
-    
+
+
     if metrica_heatmap is None:
 
         st.info(
@@ -12491,7 +12490,26 @@ elif pagina == "Vista grupo":
             .astype(int)
             .astype(str)
         )
-                if (
+
+
+        altura_heatmap = min(
+            320,
+            max(
+                220,
+                df_heatmap[
+                    "Alumno"
+                ]
+                .nunique()
+                * 36
+            )
+        )
+
+
+        # =================================================
+        # NIVEL DE ATENCIÓN
+        # =================================================
+
+        if (
             metrica_heatmap
             ==
             "Nivel de atención"
@@ -12509,7 +12527,10 @@ elif pagina == "Vista grupo":
                     x=alt.X(
                         "Semana texto:N",
                         title="Semana",
-                        sort=None
+                        sort=None,
+                        axis=alt.Axis(
+                            labelAngle=0
+                        )
                     ),
 
                     y=alt.Y(
@@ -12534,6 +12555,10 @@ elif pagina == "Vista grupo":
                                 "#E67E22",
                                 "#E74C3C"
                             ]
+                        ),
+                        legend=alt.Legend(
+                            orient="top",
+                            direction="horizontal"
                         )
                     ),
 
@@ -12579,20 +12604,14 @@ elif pagina == "Vista grupo":
                     ]
                 )
                 .properties(
-                    height=min(
-                        320,
-                        max(
-                            220,
-                            df_heatmap[
-                                "Alumno"
-                            ]
-                            .nunique()
-                            * 36
-                        )
-                    )
+                    height=altura_heatmap
                 )
             )
 
+
+        # =================================================
+        # VARIABLES NUMÉRICAS
+        # =================================================
 
         else:
 
@@ -12609,7 +12628,6 @@ elif pagina == "Vista grupo":
                 "Δ RPE":
                     "Dif. RPE",
             }
-        
 
 
             columna_heatmap = (
@@ -12631,7 +12649,10 @@ elif pagina == "Vista grupo":
                     x=alt.X(
                         "Semana texto:N",
                         title="Semana",
-                        sort=None
+                        sort=None,
+                        axis=alt.Axis(
+                            labelAngle=0
+                        )
                     ),
 
                     y=alt.Y(
@@ -12642,7 +12663,11 @@ elif pagina == "Vista grupo":
 
                     color=alt.Color(
                         f"{columna_heatmap}:Q",
-                        title=metrica_heatmap
+                        title=metrica_heatmap,
+                        legend=alt.Legend(
+                            orient="top",
+                            direction="horizontal"
+                        )
                     ),
 
                     tooltip=[
@@ -12693,21 +12718,15 @@ elif pagina == "Vista grupo":
                     ]
                 )
                 .properties(
-    height=min(
-        320,
-        max(
-            220,
-            len(perfil_tipo) * 32
-        )
-    )
-)
+                    height=altura_heatmap
+                )
+            )
 
 
         st.altair_chart(
             grafica_heatmap,
             use_container_width=True
         )
-
 
     # =====================================================
     # PRIORIDADES DE ESCALADA
