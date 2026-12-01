@@ -5240,7 +5240,7 @@ elif pagina == "Resumen de sesión":
     width="stretch",
     hide_index=True,
 
-    row_height=100,
+    row_height=50,
 
     column_config={
         "Ejercicio": st.column_config.TextColumn(
