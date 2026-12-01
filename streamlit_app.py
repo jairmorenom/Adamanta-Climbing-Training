@@ -43,9 +43,29 @@ st.markdown(
     }
 
     h1 {
-        font-size: clamp(1.8rem, 5vw, 2.6rem) !important;
-        line-height: 1.12 !important;
-    }
+    font-size: 1.75rem !important;
+    line-height: 1.2 !important;
+    margin-top: 0 !important;
+    margin-bottom: .65rem !important;
+    padding-top: .15rem !important;
+
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+[data-testid="stHeadingWithActionElements"] {
+    overflow: visible !important;
+}
+
+[data-testid="stHeadingWithActionElements"] h1,
+[data-testid="stHeadingWithActionElements"] h2,
+[data-testid="stHeadingWithActionElements"] h3 {
+    overflow: visible !important;
+    white-space: normal !important;
+}
 
     h2 {
         font-size: clamp(1.35rem, 4vw, 1.9rem) !important;
@@ -121,7 +141,7 @@ st.markdown(
     @media (max-width: 768px) {
 
         .block-container {
-    padding-top: 4.75rem !important;
+    padding-top: 3.50rem !important;
     padding-left: .85rem !important;
     padding-right: .85rem !important;
     padding-bottom: 6rem !important;
