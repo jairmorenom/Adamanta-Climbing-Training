@@ -11539,6 +11539,40 @@ elif pagina == "Vista grupo":
             .copy()
         )
 
+
+    # =====================================================
+    # FILTRAR HISTORIAL FÍSICO POR GRUPO
+    # =====================================================
+
+    if "Grupo" in df_fisico_grupo.columns:
+
+        df_fisico_grupo[
+            "Grupo"
+        ] = (
+            df_fisico_grupo[
+                "Grupo"
+            ]
+            .astype(str)
+            .str.strip()
+        )
+
+
+        df_fisico_grupo = (
+            df_fisico_grupo[
+                df_fisico_grupo[
+                    "Grupo"
+                ]
+                .str.lower()
+                ==
+                str(
+                    grupo_seleccionado
+                )
+                .strip()
+                .lower()
+            ]
+            .copy()
+        )
+
         if df_fisico_grupo.empty:
 
             st.info(
