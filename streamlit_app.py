@@ -8426,8 +8426,7 @@ elif pagina == "Registrar sesión":
                 # =================================================
                 # GUARDAR HISTORIAL FÍSICO
                 # =================================================
-
-                                for registro_fisico in resultados_fisicos:
+                for registro_fisico in resultados_fisicos:
 
                     try:
 
