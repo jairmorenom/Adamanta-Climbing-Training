@@ -6357,9 +6357,7 @@ elif pagina == "Acondicionamiento físico":
     st.subheader(
         "Verificación del historial físico"
     )
-
-
-    try:
+        try:
 
         df_historial_fisico = leer_hoja(
             HOJAS_FISICO[
@@ -6368,14 +6366,24 @@ elif pagina == "Acondicionamiento físico":
             SPREADSHEET_ID_FISICO
         )
 
-                if "Grupo" not in df_historial_fisico.columns:
+
+        # =====================================================
+        # VALIDAR COLUMNA GRUPO
+        # =====================================================
+
+        if "Grupo" not in df_historial_fisico.columns:
 
             st.error(
-                "La hoja 'Historial físico' necesita la columna Grupo."
+                "La hoja 'Historial físico' necesita "
+                "la columna Grupo."
             )
 
             st.stop()
 
+
+        # =====================================================
+        # LIMPIAR Y FILTRAR GRUPO
+        # =====================================================
 
         df_historial_fisico[
             "Grupo"
