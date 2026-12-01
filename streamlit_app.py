@@ -5231,59 +5231,36 @@ elif pagina == "Resumen de sesión":
                 if columna
                 in df_resumen_escalada.columns
             ]
+                        # =============================================
+            # MOSTRAR EJERCICIOS Y DESCRIPCIÓN
+            # =============================================
+
+            for _, fila in df_resumen_escalada.iterrows():
+
+                col1, col2 = st.columns(
+                    [1, 3]
+                )
+
+                with col1:
+
+                    st.markdown(
+                        f"**{fila.get('Ejercicio', '')}**"
+                    )
+
+
+                with col2:
+
+                    st.write(
+                        fila.get(
+                            "Descripción",
+                            ""
+                        )
+                    )
+
+
+                st.divider()
             
             
-            st.dataframe(
-    df_resumen_escalada[
-        columnas_mostrar
-    ],
-    width="stretch",
-    hide_index=True,
-
-    row_height=50,
-
-    column_config={
-        "Ejercicio": st.column_config.TextColumn(
-            "Ejercicio",
-            width="medium"
-        ),
-
-        "Descripción": st.column_config.TextColumn(
-            "Descripción",
-            width="large"
-        ),
-
-        "Series/Boulders": st.column_config.NumberColumn(
-            "Series/Boulders",
-            width="small"
-        ),
-
-        "Movimientos": st.column_config.NumberColumn(
-            "Movimientos",
-            width="small"
-        ),
-
-        "Intentos": st.column_config.NumberColumn(
-            "Intentos",
-            width="small"
-        ),
-
-        "RPE objetivo": st.column_config.NumberColumn(
-            "RPE objetivo",
-            width="small"
-        ),
-
-        "Volumen": st.column_config.NumberColumn(
-            "Volumen",
-            width="small"
-        ),
-
-        "Carga": st.column_config.NumberColumn(
-            "Carga",
-            width="small"
-        ),
-    }
-)
 
 
     # =====================================================
