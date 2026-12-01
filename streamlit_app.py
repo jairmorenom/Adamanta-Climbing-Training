@@ -5997,15 +5997,68 @@ elif pagina == "Resumen de sesión":
                 dict
             ):
 
+                filas_zonas = []
+
+
+                for zona, datos in carga_zonas.items():
+
+                    if isinstance(
+                        datos,
+                        dict
+                    ):
+
+                        filas_zonas.append(
+                            {
+                                "Zona":
+                                    zona,
+
+                                "Carga":
+                                    round(
+                                        float(
+                                            datos.get(
+                                                "Carga",
+                                                0
+                                            )
+                                        ),
+                                        1
+                                    ),
+
+                                "Nivel":
+                                    datos.get(
+                                        "Nivel",
+                                        ""
+                                    ),
+
+                                "Recomendación":
+                                    datos.get(
+                                        "Recomendación",
+                                        ""
+                                    )
+                            }
+                        )
+
+
+                    else:
+
+                        filas_zonas.append(
+                            {
+                                "Zona":
+                                    zona,
+
+                                "Carga":
+                                    datos,
+
+                                "Nivel":
+                                    "",
+
+                                "Recomendación":
+                                    ""
+                            }
+                        )
+
+
                 df_zonas = pd.DataFrame(
-                    [
-                        {
-                            "Zona": zona,
-                            "Carga": carga
-                        }
-                        for zona, carga
-                        in carga_zonas.items()
-                    ]
+                    filas_zonas
                 )
 
 
@@ -6017,7 +6070,6 @@ elif pagina == "Resumen de sesión":
 
 
     st.divider()
-
 
     # =====================================================
     # ORDEN OPERATIVO DE LA SESIÓN
