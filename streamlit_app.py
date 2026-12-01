@@ -2304,13 +2304,17 @@ def generar_coach_insights(
 # =========================================================
 # ACTUALIZAR SEGUIMIENTO POR BLOQUE
 # =========================================================
-
 def actualizar_seguimiento_bloque(
-    bloque
+    bloque,
+    grupo
 ):
 
+    # =====================================================
+    # LEER HISTORIAL SEMANAL
+    # =====================================================
+
     valores = sheets_get(
-        "'Historial semanal'!A:L"
+        "'Historial semanal'!A:M"
     )
 
 
@@ -2361,6 +2365,60 @@ def actualizar_seguimiento_bloque(
     )
 
 
+    # =====================================================
+    # VALIDAR COLUMNA GRUPO
+    # =====================================================
+
+    if "Grupo" not in df.columns:
+
+        return
+
+
+    # =====================================================
+    # LIMPIAR GRUPO
+    # =====================================================
+
+    df[
+        "Grupo"
+    ] = (
+        df[
+            "Grupo"
+        ]
+        .astype(str)
+        .str.strip()
+    )
+
+
+    # =====================================================
+    # FILTRAR SOLO EL GRUPO SELECCIONADO
+    # =====================================================
+
+    df = (
+        df[
+            df[
+                "Grupo"
+            ]
+            .str.lower()
+            ==
+            str(
+                grupo
+            )
+            .strip()
+            .lower()
+        ]
+        .copy()
+    )
+
+
+    if df.empty:
+
+        return
+
+
+    # =====================================================
+    # CONVERTIR COLUMNAS NUMÉRICAS
+    # =====================================================
+
     columnas_numericas = [
         "Semana",
         "Sesión",
@@ -2389,30 +2447,31 @@ def actualizar_seguimiento_bloque(
             )
 
 
+    # =====================================================
+    # RANGOS POR BLOQUE
+    # =====================================================
+
     rangos = {
-        1:
-            (
-                1,
-                13
-            ),
 
-        2:
-            (
-                14,
-                26
-            ),
+        1: (
+            1,
+            13
+        ),
 
-        3:
-            (
-                27,
-                39
-            ),
+        2: (
+            14,
+            26
+        ),
 
-        4:
-            (
-                40,
-                52
-            ),
+        3: (
+            27,
+            39
+        ),
+
+        4: (
+            40,
+            52
+        ),
     }
 
 
@@ -2422,6 +2481,10 @@ def actualizar_seguimiento_bloque(
         ]
     )
 
+
+    # =====================================================
+    # FILTRAR BLOQUE
+    # =====================================================
 
     df_bloque = (
         df[
@@ -2467,6 +2530,10 @@ def actualizar_seguimiento_bloque(
         return
 
 
+    # =====================================================
+    # LIMPIAR ALUMNOS
+    # =====================================================
+
     df_bloque[
         "Alumno"
     ] = (
@@ -2486,6 +2553,10 @@ def actualizar_seguimiento_bloque(
         .max()
     )
 
+
+    # =====================================================
+    # RESUMEN POR ALUMNO
+    # =====================================================
 
     resumen = (
         df_bloque
@@ -2517,10 +2588,18 @@ def actualizar_seguimiento_bloque(
     )
 
 
+    # =====================================================
+    # LEER SEGUIMIENTO EXISTENTE
+    # =====================================================
+
     seguimiento_existente = sheets_get(
-        "'Seguimiento por bloque'!A:K"
+        "'Seguimiento por bloque'!A:L"
     )
 
+
+    # =====================================================
+    # CREAR / ACTUALIZAR REGISTROS
+    # =====================================================
 
     for _, fila in resumen.iterrows():
 
@@ -2611,6 +2690,10 @@ def actualizar_seguimiento_bloque(
         )
 
 
+        # =================================================
+        # NUEVA FILA
+        # =================================================
+
         nueva_fila = [
 
             int(
@@ -2618,6 +2701,10 @@ def actualizar_seguimiento_bloque(
             ),
 
             semana_actual,
+
+            str(
+                grupo
+            ),
 
             alumno,
 
@@ -2657,6 +2744,12 @@ def actualizar_seguimiento_bloque(
         fila_encontrada = None
 
 
+        # =================================================
+        # BUSCAR:
+        #
+        # BLOQUE + SEMANA + GRUPO + ALUMNO
+        # =================================================
+
         for numero_fila, existente in enumerate(
             seguimiento_existente[1:],
             start=2
@@ -2664,7 +2757,7 @@ def actualizar_seguimiento_bloque(
 
             if len(
                 existente
-            ) < 3:
+            ) < 4:
 
                 continue
 
@@ -2693,9 +2786,18 @@ def actualizar_seguimiento_bloque(
                 continue
 
 
-            alumno_existente = (
+            grupo_existente = (
                 str(
                     existente[2]
+                )
+                .strip()
+                .lower()
+            )
+
+
+            alumno_existente = (
+                str(
+                    existente[3]
                 )
                 .strip()
                 .lower()
@@ -2717,6 +2819,16 @@ def actualizar_seguimiento_bloque(
 
                 and
 
+                grupo_existente
+                ==
+                str(
+                    grupo
+                )
+                .strip()
+                .lower()
+
+                and
+
                 alumno_existente
                 ==
                 alumno
@@ -2731,12 +2843,16 @@ def actualizar_seguimiento_bloque(
                 break
 
 
+        # =================================================
+        # ACTUALIZAR
+        # =================================================
+
         if fila_encontrada:
 
             sheets_update(
                 (
                     "'Seguimiento por bloque'!"
-                    f"A{fila_encontrada}:K{fila_encontrada}"
+                    f"A{fila_encontrada}:L{fila_encontrada}"
                 ),
                 [
                     nueva_fila
@@ -2744,10 +2860,14 @@ def actualizar_seguimiento_bloque(
             )
 
 
+        # =================================================
+        # CREAR
+        # =================================================
+
         else:
 
             sheets_append(
-                "'Seguimiento por bloque'!A:K",
+                "'Seguimiento por bloque'!A:L",
                 [
                     nueva_fila
                 ]
@@ -2757,8 +2877,6 @@ def actualizar_seguimiento_bloque(
             seguimiento_existente.append(
                 nueva_fila
             )
-
-
 # =========================================================
 # CARGAR BASE FÍSICA
 # =========================================================
@@ -8200,12 +8318,10 @@ elif pagina == "Registrar sesión":
                 # =================================================
 
                 try:
-
                     actualizar_seguimiento_bloque(
-                        plan[
-                            "Bloque"
-                        ]
-                    )
+    bloque,
+    grupo_seleccionado
+)
 
 
                 except Exception as error:
@@ -12143,7 +12259,6 @@ elif pagina == "Vista grupo":
 # =========================================================
 # ALERTAS
 # =========================================================
-
 elif pagina == "Alertas":
 
     st.title(
@@ -12154,6 +12269,50 @@ elif pagina == "Alertas":
     df_seguimiento = leer_hoja(
         "Seguimiento por bloque"
     )
+
+
+    # =====================================================
+    # FILTRAR POR GRUPO SELECCIONADO
+    # =====================================================
+
+    if "Grupo" in df_seguimiento.columns:
+
+        df_seguimiento[
+            "Grupo"
+        ] = (
+            df_seguimiento[
+                "Grupo"
+            ]
+            .astype(str)
+            .str.strip()
+        )
+
+
+        df_seguimiento = (
+            df_seguimiento[
+                df_seguimiento[
+                    "Grupo"
+                ]
+                .str.lower()
+                ==
+                str(
+                    grupo_seleccionado
+                )
+                .strip()
+                .lower()
+            ]
+            .copy()
+        )
+
+
+    if df_seguimiento.empty:
+
+        st.info(
+            f"No hay datos de seguimiento para "
+            f"{grupo_seleccionado}."
+        )
+
+        st.stop()
 
 
     bloque_alertas = st.selectbox(
@@ -12197,7 +12356,9 @@ elif pagina == "Alertas":
     if df_alertas.empty:
 
         st.info(
-            "No hay alertas para este bloque."
+            f"No hay alertas para el Bloque "
+            f"{bloque_alertas} en "
+            f"{grupo_seleccionado}."
         )
 
         st.stop()
@@ -12211,7 +12372,6 @@ elif pagina == "Alertas":
         ],
         errors="coerce"
     )
-
 
     # =====================================================
     # ÚLTIMO ESTADO DE CADA ALUMNO
