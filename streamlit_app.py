@@ -1225,10 +1225,10 @@ def guardar_historial_fisico(
 # K Intentos planificados
 # L Intentos reales
 # =========================================================
-
 def guardar_historial(
     semana,
     sesion,
+    grupo,
     alumno,
     tipo_sesion,
     volumen_planificado,
@@ -1242,7 +1242,7 @@ def guardar_historial(
 ):
 
     valores = sheets_get(
-        "'Historial semanal'!A:L"
+        "'Historial semanal'!A:M"
     )
 
 
@@ -1251,6 +1251,8 @@ def guardar_historial(
         int(semana),
 
         int(sesion),
+
+        str(grupo),
 
         str(alumno),
 
@@ -1320,7 +1322,7 @@ def guardar_historial(
         start=2
     ):
 
-        if len(fila) < 3:
+        if len(fila) < 4:
             continue
 
 
@@ -1332,22 +1334,34 @@ def guardar_historial(
                 )
             )
 
+
             sesion_existente = int(
                 float(
                     fila[1]
                 )
             )
 
+
         except (
             ValueError,
             TypeError
         ):
+
             continue
+
+
+        grupo_existente = (
+            str(
+                fila[2]
+            )
+            .strip()
+            .lower()
+        )
 
 
         alumno_existente = (
             str(
-                fila[2]
+                fila[3]
             )
             .strip()
             .lower()
@@ -1364,6 +1378,14 @@ def guardar_historial(
             sesion_existente
             ==
             int(sesion)
+
+            and
+
+            grupo_existente
+            ==
+            str(grupo)
+            .strip()
+            .lower()
 
             and
 
@@ -1386,7 +1408,7 @@ def guardar_historial(
         sheets_update(
             (
                 "'Historial semanal'!"
-                f"A{fila_encontrada}:L{fila_encontrada}"
+                f"A{fila_encontrada}:M{fila_encontrada}"
             ),
             [
                 nueva_fila
@@ -1397,7 +1419,7 @@ def guardar_historial(
 
 
     sheets_append(
-        "'Historial semanal'!A:L",
+        "'Historial semanal'!A:M",
         [
             nueva_fila
         ]
@@ -1405,7 +1427,6 @@ def guardar_historial(
 
 
     return "creado"
-
 
 # =========================================================
 # CLASIFICAR ESTADO
@@ -5030,56 +5051,20 @@ elif pagina == "Planear sesión":
             st.session_state[
                 "sesion_planificada"
             ] = {
-
-                "Semana":
-                    int(
-                        semana
-                    ),
-
-                "Sesión":
-                    int(
-                        sesion
-                    ),
-
-                "Bloque":
-                    int(
-                        bloque
-                    ),
-
-                "Tipo":
-                    tipo_sesion,
-
-                "Ejercicios":
-                    seleccion,
-
-                "Ejercicios detalle":
-                    ejercicios_detalle,
-
-                "Intentos":
-                    int(
-                        round(
-                            intentos_planificados_total
-                        )
-                    ),
-
-                "Volumen":
-                    float(
-                        volumen_total
-                    ),
-
-                "RPE":
-                    float(
-                        rpe_medio
-                    ),
-
-                "Carga":
-                    float(
-                        carga_planificada
-                    ),
-
-                "Acondicionamiento":
-                    acondicionamiento,
-            }
+                st.session_state["sesion_planificada"] = {
+    "Grupo": grupo_seleccionado,
+    "Semana": int(semana),
+    "Sesión": int(sesion),
+    "Bloque": int(bloque),
+    "Tipo": tipo_sesion,
+    "Ejercicios": seleccion,
+    "Ejercicios detalle": ejercicios_detalle,
+    "Intentos": int(round(intentos_planificados_total)),
+    "Volumen": float(volumen_total),
+    "RPE": float(rpe_medio),
+    "Carga": float(carga_planificada),
+    "Acondicionamiento": acondicionamiento,
+}
 
 
             st.success(
@@ -7343,14 +7328,34 @@ elif pagina == "Acondicionamiento físico":
 
 elif pagina == "Registrar sesión":
 
-    st.title(
-        "Registrar sesión"
-    )
-
+    st.title("Registrar sesión")
 
     plan = st.session_state.get(
         "sesion_planificada"
     )
+
+
+    # =====================================================
+    # VALIDAR QUE LA SESIÓN PERTENEZCA AL GRUPO ACTUAL
+    # =====================================================
+
+    if (
+        plan
+        and
+        plan.get("Grupo") != grupo_seleccionado
+    ):
+
+        st.warning(
+            "La sesión planeada pertenece a "
+            f"{plan.get('Grupo')}."
+        )
+
+        st.info(
+            f"Actualmente estás trabajando con "
+            f"{grupo_seleccionado}."
+        )
+
+        st.stop()
 
 
     if not plan:
@@ -8155,43 +8160,21 @@ elif pagina == "Registrar sesión":
 
                     try:
                         accion = guardar_historial(
-                            plan[
-                                "Semana"
-                            ],
-                            plan[
-                                "Sesión"
-                            ],
-                            resultado[
-                                "Alumno"
-                            ],
-                            plan[
-                                "Tipo"
-                            ],
-                            resultado[
-                                "Volumen planificado"
-                            ],
-                            resultado[
-                                "Volumen real"
-                            ],
-                            resultado[
-                                "RPE planificado"
-                            ],
-                            resultado[
-                                "RPE real"
-                            ],
-                            resultado[
-                                "Carga planificada"
-                            ],
-                            resultado[
-                                "Carga real"
-                            ],
-                            resultado[
-                                "Intentos planificados"
-                            ],
-                            resultado[
-                                "Intentos reales"
-                            ]
-                        )
+    plan["Semana"],
+    plan["Sesión"],
+    plan["Grupo"],
+    resultado["Alumno"],
+    plan["Tipo"],
+    resultado["Volumen planificado"],
+    resultado["Volumen real"],
+    resultado["RPE planificado"],
+    resultado["RPE real"],
+    resultado["Carga planificada"],
+    resultado["Carga real"],
+    resultado["Intentos planificados"],
+    resultado["Intentos reales"]
+)
+
 
 
                         if accion == "creado":
@@ -8447,6 +8430,29 @@ elif pagina == "Seguimiento":
 
     df_historial = leer_hoja(
         "Historial semanal"
+    )
+    if "Grupo" in df_historial.columns:
+
+    df_historial[
+        "Grupo"
+    ] = (
+        df_historial[
+            "Grupo"
+        ]
+        .astype(str)
+        .str.strip()
+    )
+
+
+    df_historial = (
+        df_historial[
+            df_historial[
+                "Grupo"
+            ]
+            ==
+            grupo_seleccionado
+        ]
+        .copy()
     )
 
 
@@ -10406,6 +10412,57 @@ elif pagina == "Vista grupo":
         "entre todos los atletas."
     )
 
+
+    # =====================================================
+    # CARGAR HISTORIAL
+    # =====================================================
+
+    df_historial = leer_hoja(
+        "Historial semanal"
+    )
+
+
+    # =====================================================
+    # FILTRAR POR GRUPO SELECCIONADO
+    # =====================================================
+
+    if "Grupo" in df_historial.columns:
+
+        df_historial[
+            "Grupo"
+        ] = (
+            df_historial[
+                "Grupo"
+            ]
+            .astype(str)
+            .str.strip()
+        )
+
+
+        df_historial = (
+            df_historial[
+                df_historial[
+                    "Grupo"
+                ]
+                ==
+                grupo_seleccionado
+            ]
+            .copy()
+        )
+
+
+    # =====================================================
+    # VALIDAR QUE HAYA DATOS
+    # =====================================================
+
+    if df_historial.empty:
+
+        st.info(
+            f"No hay registros disponibles para "
+            f"{grupo_seleccionado}."
+        )
+
+        st.stop()
 
     # =====================================================
     # LEER HISTORIAL DE ESCALADA
