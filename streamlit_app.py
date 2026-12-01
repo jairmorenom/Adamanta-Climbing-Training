@@ -11504,9 +11504,7 @@ elif pagina == "Vista grupo":
             ],
             SPREADSHEET_ID_FISICO
         )
-
-
-        # =====================================================
+                # =====================================================
         # FILTRAR HISTORIAL FÍSICO POR GRUPO
         # =====================================================
 
@@ -11540,38 +11538,9 @@ elif pagina == "Vista grupo":
             )
 
 
-    # =====================================================
-    # FILTRAR HISTORIAL FÍSICO POR GRUPO
-    # =====================================================
-
-    if "Grupo" in df_fisico_grupo.columns:
-
-        df_fisico_grupo[
-            "Grupo"
-        ] = (
-            df_fisico_grupo[
-                "Grupo"
-            ]
-            .astype(str)
-            .str.strip()
-        )
-
-
-        df_fisico_grupo = (
-            df_fisico_grupo[
-                df_fisico_grupo[
-                    "Grupo"
-                ]
-                .str.lower()
-                ==
-                str(
-                    grupo_seleccionado
-                )
-                .strip()
-                .lower()
-            ]
-            .copy()
-        )
+        # =====================================================
+        # VALIDAR SI HAY REGISTROS
+        # =====================================================
 
         if df_fisico_grupo.empty:
 
@@ -11696,6 +11665,7 @@ elif pagina == "Vista grupo":
                         axis=1
                     )
                 )
+
 
 
                 # =============================================
