@@ -5232,14 +5232,60 @@ elif pagina == "Resumen de sesión":
                 in df_resumen_escalada.columns
             ]
 
+            
 
-            st.dataframe(
-                df_resumen_escalada[
-                    columnas_mostrar
-                ],
-                use_container_width=True,
-                hide_index=True
-            )
+
+st.dataframe(
+    df_resumen_escalada[
+        columnas_mostrar
+    ],
+    width="stretch",
+    hide_index=True,
+
+    row_height=100,
+
+    column_config={
+        "Ejercicio": st.column_config.TextColumn(
+            "Ejercicio",
+            width="medium"
+        ),
+
+        "Descripción": st.column_config.TextColumn(
+            "Descripción",
+            width="large"
+        ),
+
+        "Series/Boulders": st.column_config.NumberColumn(
+            "Series/Boulders",
+            width="small"
+        ),
+
+        "Movimientos": st.column_config.NumberColumn(
+            "Movimientos",
+            width="small"
+        ),
+
+        "Intentos": st.column_config.NumberColumn(
+            "Intentos",
+            width="small"
+        ),
+
+        "RPE objetivo": st.column_config.NumberColumn(
+            "RPE objetivo",
+            width="small"
+        ),
+
+        "Volumen": st.column_config.NumberColumn(
+            "Volumen",
+            width="small"
+        ),
+
+        "Carga": st.column_config.NumberColumn(
+            "Carga",
+            width="small"
+        ),
+    }
+)
 
 
     # =====================================================
