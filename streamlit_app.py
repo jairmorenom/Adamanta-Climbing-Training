@@ -8329,7 +8329,7 @@ elif pagina == "Acondicionamiento físico":
                                 ]
                             )
                             .properties(
-                                height=350
+                                height=240
                             )
                             .interactive()
                         )
@@ -10650,7 +10650,7 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=400
+                height=250
             )
             .interactive()
         )
@@ -10741,7 +10741,7 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=400
+                height=250
             )
             .interactive()
         )
@@ -10829,7 +10829,7 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=400
+                height=250
             )
             .interactive()
         )
@@ -10923,7 +10923,7 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=400
+                height=250
             )
             .interactive()
         )
@@ -11197,7 +11197,7 @@ elif pagina == "Seguimiento":
             ]
         )
         .properties(
-            height=420
+            height=260
         )
         .interactive()
     )
@@ -11686,16 +11686,14 @@ elif pagina == "Seguimiento":
             ]
         )
         .properties(
-            height=max(
-                280,
-                len(
-                    perfil_tipo
-                )
-                *
-                45
-            )
+    height=min(
+        320,
+        max(
+            220,
+            len(perfil_tipo) * 32
         )
     )
+)
 
 
     st.altair_chart(
@@ -12540,14 +12538,14 @@ elif pagina == "Vista grupo":
                     ]
                 )
                 .properties(
-                    height=max(
-                        250,
-                        atletas_registrados
-                        *
-                        55
-                    )
-                )
-            )
+    height=min(
+        320,
+        max(
+            220,
+            len(perfil_tipo) * 32
+        )
+    )
+)
 
 
         else:
@@ -12648,14 +12646,14 @@ elif pagina == "Vista grupo":
                     ]
                 )
                 .properties(
-                    height=max(
-                        250,
-                        atletas_registrados
-                        *
-                        55
-                    )
-                )
-            )
+    height=min(
+        320,
+        max(
+            220,
+            len(perfil_tipo) * 32
+        )
+    )
+)
 
 
         st.altair_chart(
@@ -13140,17 +13138,14 @@ elif pagina == "Vista grupo":
                             ]
                         )
                         .properties(
-                            height=max(
-                                300,
-                                len(
-                                    df_resumen_fisico_grupo
-                                )
-                                *
-                                40
-                            )
-                        )
-                    )
-
+    height=min(
+        320,
+        max(
+            220,
+            len(perfil_tipo) * 32
+        )
+    )
+)
 
                     st.altair_chart(
                         grafica_fisico_grupo,
@@ -13262,17 +13257,14 @@ elif pagina == "Vista grupo":
                         ]
                     )
                     .properties(
-                        height=max(
-                            300,
-                            len(
-                                alumnos_fisico_grupo
-                            )
-                            *
-                            45
-                        )
-                    )
-                )
-
+    height=min(
+        320,
+        max(
+            220,
+            len(perfil_tipo) * 32
+        )
+    )
+)
 
                 st.altair_chart(
                     grafica_heatmap_fisico,
