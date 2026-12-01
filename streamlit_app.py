@@ -6357,7 +6357,7 @@ elif pagina == "Acondicionamiento físico":
     st.subheader(
         "Verificación del historial físico"
     )
-        try:
+    try:
 
         df_historial_fisico = leer_hoja(
             HOJAS_FISICO[
