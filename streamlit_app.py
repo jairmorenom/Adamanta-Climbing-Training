@@ -5137,11 +5137,8 @@ elif pagina == "Planear sesión":
                             )
 
 
-        # =====================================================
+                # =====================================================
         # GUARDAR SESIÓN EN SESSION STATE
-        #
-        # IMPORTANTE:
-        # AHORA GUARDAMOS TAMBIÉN EL DETALLE DE CADA EJERCICIO.
         # =====================================================
 
         if (
@@ -5169,20 +5166,35 @@ elif pagina == "Planear sesión":
             st.session_state[
                 "sesion_planificada"
             ] = {
-                st.session_state["sesion_planificada"] = {
-    "Grupo": grupo_seleccionado,
-    "Semana": int(semana),
-    "Sesión": int(sesion),
-    "Bloque": int(bloque),
-    "Tipo": tipo_sesion,
-    "Ejercicios": seleccion,
-    "Ejercicios detalle": ejercicios_detalle,
-    "Intentos": int(round(intentos_planificados_total)),
-    "Volumen": float(volumen_total),
-    "RPE": float(rpe_medio),
-    "Carga": float(carga_planificada),
-    "Acondicionamiento": acondicionamiento,
-}
+                "Grupo": grupo_seleccionado,
+                "Semana": int(
+                    semana
+                ),
+                "Sesión": int(
+                    sesion
+                ),
+                "Bloque": int(
+                    bloque
+                ),
+                "Tipo": tipo_sesion,
+                "Ejercicios": seleccion,
+                "Ejercicios detalle": ejercicios_detalle,
+                "Intentos": int(
+                    round(
+                        intentos_planificados_total
+                    )
+                ),
+                "Volumen": float(
+                    volumen_total
+                ),
+                "RPE": float(
+                    rpe_medio
+                ),
+                "Carga": float(
+                    carga_planificada
+                ),
+                "Acondicionamiento": acondicionamiento,
+            }
 
 
             st.success(
@@ -5195,27 +5207,6 @@ elif pagina == "Planear sesión":
                 f"{int(round(intentos_planificados_total))} intentos · "
                 f"{volumen_total:.0f} movimientos estimados · "
                 f"carga {carga_planificada:.0f}"
-            )
-
-
-        elif (
-            len(
-                seleccion
-            )
-            ==
-            cantidad
-            and
-            len(
-                df_plan
-            )
-            !=
-            cantidad
-        ):
-
-            st.warning(
-                "La sesión todavía no puede guardarse porque "
-                "uno o más ejercicios no tienen datos completos "
-                "en la hoja de carga."
             )
             # =========================================================
 # RESUMEN DE SESIÓN
