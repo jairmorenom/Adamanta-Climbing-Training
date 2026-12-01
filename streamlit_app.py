@@ -10648,8 +10648,8 @@ elif pagina == "Seguimiento":
                 value_name="Intentos"
             )
         )
-
-
+        
+        
         grafica_intentos = (
             alt.Chart(
                 intentos_long
@@ -10660,8 +10660,11 @@ elif pagina == "Seguimiento":
             .encode(
 
                 x=alt.X(
-                    "Semana:Q",
-                    title="Semana"
+                    "Semana:O",
+                    title="Semana",
+                    axis=alt.Axis(
+                        labelAngle=0
+                    )
                 ),
 
                 y=alt.Y(
@@ -10671,12 +10674,18 @@ elif pagina == "Seguimiento":
 
                 color=alt.Color(
                     "Tipo:N",
-                    title=""
+                    title=None,
+                    legend=alt.Legend(
+                        orient="top",
+                        direction="horizontal",
+                        columns=2,
+                        labelLimit=160
+                    )
                 ),
 
                 tooltip=[
                     alt.Tooltip(
-                        "Semana:Q",
+                        "Semana:O",
                         title="Semana"
                     ),
 
@@ -10693,7 +10702,7 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=250
+                height=240
             )
             .interactive()
         )
@@ -10737,8 +10746,7 @@ elif pagina == "Seguimiento":
                 value_name="Volumen"
             )
         )
-
-
+        
         grafica_volumen = (
             alt.Chart(
                 volumen_long
@@ -10749,25 +10757,32 @@ elif pagina == "Seguimiento":
             .encode(
 
                 x=alt.X(
-                    "Semana:Q",
-                    title="Semana"
+                    "Semana:O",
+                    title="Semana",
+                    axis=alt.Axis(
+                        labelAngle=0
+                    )
                 ),
 
                 y=alt.Y(
                     "Volumen:Q",
-                    title=(
-                        "Movimientos estimados"
-                    )
+                    title="Movimientos"
                 ),
 
                 color=alt.Color(
                     "Tipo:N",
-                    title=""
+                    title=None,
+                    legend=alt.Legend(
+                        orient="top",
+                        direction="horizontal",
+                        columns=2,
+                        labelLimit=160
+                    )
                 ),
 
                 tooltip=[
                     alt.Tooltip(
-                        "Semana:Q",
+                        "Semana:O",
                         title="Semana"
                     ),
 
@@ -10784,23 +10799,10 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=250
+                height=240
             )
             .interactive()
         )
-
-
-        st.altair_chart(
-            grafica_volumen,
-            use_container_width=True
-        )
-
-
-        st.caption(
-            "Volumen de escalada = "
-            "Movimientos × Intentos."
-        )
-
 
     # =====================================================
     # TAB CARGA
@@ -10827,8 +10829,7 @@ elif pagina == "Seguimiento":
                 value_name="Carga"
             )
         )
-
-
+        
         grafica_carga = (
             alt.Chart(
                 carga_long
@@ -10839,8 +10840,11 @@ elif pagina == "Seguimiento":
             .encode(
 
                 x=alt.X(
-                    "Semana:Q",
-                    title="Semana"
+                    "Semana:O",
+                    title="Semana",
+                    axis=alt.Axis(
+                        labelAngle=0
+                    )
                 ),
 
                 y=alt.Y(
@@ -10850,12 +10854,18 @@ elif pagina == "Seguimiento":
 
                 color=alt.Color(
                     "Tipo:N",
-                    title=""
+                    title=None,
+                    legend=alt.Legend(
+                        orient="top",
+                        direction="horizontal",
+                        columns=2,
+                        labelLimit=160
+                    )
                 ),
 
                 tooltip=[
                     alt.Tooltip(
-                        "Semana:Q",
+                        "Semana:O",
                         title="Semana"
                     ),
 
@@ -10872,23 +10882,10 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=250
+                height=240
             )
             .interactive()
         )
-
-
-        st.altair_chart(
-            grafica_carga,
-            use_container_width=True
-        )
-
-
-        st.caption(
-            "Carga de escalada = "
-            "Volumen × RPE."
-        )
-
 
     # =====================================================
     # TAB RPE
@@ -10915,8 +10912,6 @@ elif pagina == "Seguimiento":
                 value_name="RPE"
             )
         )
-
-
         grafica_rpe = (
             alt.Chart(
                 rpe_long
@@ -10927,8 +10922,11 @@ elif pagina == "Seguimiento":
             .encode(
 
                 x=alt.X(
-                    "Semana:Q",
-                    title="Semana"
+                    "Semana:O",
+                    title="Semana",
+                    axis=alt.Axis(
+                        labelAngle=0
+                    )
                 ),
 
                 y=alt.Y(
@@ -10944,12 +10942,18 @@ elif pagina == "Seguimiento":
 
                 color=alt.Color(
                     "Tipo:N",
-                    title=""
+                    title=None,
+                    legend=alt.Legend(
+                        orient="top",
+                        direction="horizontal",
+                        columns=2,
+                        labelLimit=160
+                    )
                 ),
 
                 tooltip=[
                     alt.Tooltip(
-                        "Semana:Q",
+                        "Semana:O",
                         title="Semana"
                     ),
 
@@ -10966,7 +10970,7 @@ elif pagina == "Seguimiento":
                 ]
             )
             .properties(
-                height=250
+                height=240
             )
             .interactive()
         )
