@@ -5092,7 +5092,13 @@ elif pagina == "Resumen de sesión":
                 st.markdown(
                     f"### {indice + 1}. {ejercicio}"
                 )
-                                descripcion = fila.get(
+
+
+                # =========================================
+                # DESCRIPCIÓN DEL EJERCICIO
+                # =========================================
+
+                descripcion = fila.get(
                     "Descripción",
                     ""
                 )
@@ -5114,6 +5120,10 @@ elif pagina == "Resumen de sesión":
                         )
                     )
 
+
+                # =========================================
+                # DATOS DEL EJERCICIO
+                # =========================================
 
                 c1, c2, c3, c4 = st.columns(
                     4
