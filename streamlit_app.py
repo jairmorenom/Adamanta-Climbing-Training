@@ -12466,8 +12466,7 @@ elif pagina == "Vista grupo":
         placeholder="Selecciona una métrica...",
         key="metrica_heatmap"
     )
-
-
+    
     if metrica_heatmap is None:
 
         st.info(
@@ -12492,9 +12491,7 @@ elif pagina == "Vista grupo":
             .astype(int)
             .astype(str)
         )
-
-
-        if (
+                if (
             metrica_heatmap
             ==
             "Nivel de atención"
@@ -12582,14 +12579,19 @@ elif pagina == "Vista grupo":
                     ]
                 )
                 .properties(
-    height=min(
-        320,
-        max(
-            220,
-            len(perfil_tipo) * 32
-        )
-    )
-)
+                    height=min(
+                        320,
+                        max(
+                            220,
+                            df_heatmap[
+                                "Alumno"
+                            ]
+                            .nunique()
+                            * 36
+                        )
+                    )
+                )
+            )
 
 
         else:
@@ -12607,6 +12609,7 @@ elif pagina == "Vista grupo":
                 "Δ RPE":
                     "Dif. RPE",
             }
+        
 
 
             columna_heatmap = (
