@@ -3514,11 +3514,10 @@ pagina = st.sidebar.radio(
         "Vista grupo",
         "Alertas",
     ],
-    format_func=lambda opcion:
-        _ICONOS_NAVEGACION.get(
-            opcion,
-            opcion
-        )
+    format_func=lambda opcion: _ICONOS_NAVEGACION.get(
+        opcion,
+        opcion
+    )
 )
 
 
