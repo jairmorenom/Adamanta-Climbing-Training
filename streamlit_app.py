@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import random
 import urllib.parse
+import unicodedata
 import requests
 import altair as alt
 
@@ -13,6 +14,182 @@ st.set_page_config(
     page_title="Adamanta Training",
     page_icon="🧗",
     layout="wide"
+)
+# =========================================================
+# INTERFAZ MOBILE-FIRST
+# =========================================================
+
+st.markdown(
+    """
+    <style>
+    :root {
+        --adamanta-radius: 14px;
+    }
+
+    .block-container {
+        max-width: 1120px;
+        padding-top: 1rem;
+        padding-bottom: 6rem;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    h1, h2, h3, h4,
+    p, label,
+    [data-testid="stMarkdownContainer"] {
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        hyphens: none !important;
+    }
+
+    h1 {
+        font-size: clamp(1.8rem, 5vw, 2.6rem) !important;
+        line-height: 1.12 !important;
+    }
+
+    h2 {
+        font-size: clamp(1.35rem, 4vw, 1.9rem) !important;
+        line-height: 1.18 !important;
+    }
+
+    h3 {
+        font-size: clamp(1.12rem, 3.5vw, 1.45rem) !important;
+        line-height: 1.22 !important;
+    }
+
+    .stButton > button,
+    .stDownloadButton > button {
+        width: 100%;
+        min-height: 3rem;
+        border-radius: var(--adamanta-radius);
+        padding: .65rem .9rem;
+        white-space: normal !important;
+        line-height: 1.2 !important;
+        font-weight: 650;
+    }
+
+    div[data-testid="stMetric"] {
+        border: 1px solid rgba(128, 128, 128, .18);
+        border-radius: var(--adamanta-radius);
+        padding: .7rem .8rem;
+        min-width: 0;
+    }
+
+    div[data-testid="stMetricLabel"] p {
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        line-height: 1.15 !important;
+    }
+
+    div[data-testid="stMetricValue"] {
+        line-height: 1.05 !important;
+    }
+
+    div[data-baseweb="select"] > div,
+    input,
+    textarea {
+        min-height: 2.8rem;
+        font-size: 1rem !important;
+    }
+
+    div[data-testid="stExpander"] {
+        border-radius: var(--adamanta-radius);
+        overflow: hidden;
+    }
+
+    /* Botones Atrás / Siguiente del wizard */
+    .st-key-nav_planear {
+        position: sticky;
+        bottom: .55rem;
+        z-index: 999;
+        padding: .55rem;
+        margin-top: 1rem;
+        border: 1px solid rgba(128, 128, 128, .2);
+        border-radius: 16px;
+        background: rgba(18, 18, 18, .86);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
+
+    @media (prefers-color-scheme: light) {
+        .st-key-nav_planear {
+            background: rgba(255, 255, 255, .92);
+        }
+    }
+
+    @media (max-width: 768px) {
+
+        .block-container {
+            padding-top: .55rem !important;
+            padding-left: .72rem !important;
+            padding-right: .72rem !important;
+            padding-bottom: 6rem !important;
+        }
+
+        h1 {
+            font-size: 1.75rem !important;
+            margin-bottom: .45rem !important;
+        }
+
+        h2 {
+            font-size: 1.38rem !important;
+        }
+
+        h3 {
+            font-size: 1.14rem !important;
+        }
+
+        p, label,
+        [data-testid="stMarkdownContainer"] {
+            font-size: .96rem;
+            line-height: 1.35 !important;
+        }
+
+        div[data-testid="stHorizontalBlock"] {
+            flex-wrap: wrap !important;
+            gap: .5rem !important;
+        }
+
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+            flex: 1 1 calc(50% - .5rem) !important;
+            min-width: 150px !important;
+        }
+
+        div[data-testid="stMetricLabel"] p {
+            font-size: .76rem !important;
+        }
+
+        div[data-testid="stMetricValue"] {
+            font-size: 1.32rem !important;
+        }
+
+        .stButton > button,
+        .stDownloadButton > button {
+            min-height: 3.25rem;
+            font-size: 1rem;
+        }
+
+        [data-testid="stDataFrame"] {
+            font-size: .86rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+        }
+
+        .st-key-nav_planear div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+            flex: 1 1 calc(50% - .35rem) !important;
+            min-width: 0 !important;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
 )
 
 SPREADSHEET_ID = "1liLy4wqzh5-dx6TCAN7XF62Jx7TYfusbPwftT0B9kjA"
@@ -3313,6 +3490,19 @@ else:
 
 
 pagina = st.sidebar.radio(
+    _ICONOS_NAVEGACION = {
+    "Inicio": "🏠 Inicio",
+    "Planear sesión": "🧭 Planear sesión",
+    "Resumen de sesión": "📋 Resumen de sesión",
+    "Acondicionamiento físico": "🏋️ Acondicionamiento físico",
+    "Registrar sesión": "✅ Registrar sesión",
+    "Seguimiento": "📈 Seguimiento",
+    "Vista grupo": "👥 Vista grupo",
+    "Alertas": "⚠️ Alertas",
+}
+
+
+pagina = st.sidebar.radio(
     "Navegación",
     [
         "Inicio",
@@ -3323,7 +3513,12 @@ pagina = st.sidebar.radio(
         "Seguimiento",
         "Vista grupo",
         "Alertas",
-    ]
+    ],
+    format_func=lambda opcion:
+        _ICONOS_NAVEGACION.get(
+            opcion,
+            opcion
+        )
 )
 
 
@@ -3414,427 +3609,289 @@ if pagina == "Inicio":
     hide_index=True
 )
 
-
 # =========================================================
 # PLANEAR SESIÓN
 # =========================================================
 
 elif pagina == "Planear sesión":
 
-    st.title(
-        "Planear sesión"
+    st.title("Planear sesión")
+
+    pasos_plan = [
+        "Sesión",
+        "Ejercicios",
+        "Físico",
+        "Resumen",
+    ]
+
+    if "plan_paso" not in st.session_state:
+        st.session_state["plan_paso"] = 1
+
+    paso_plan = int(
+        st.session_state.get(
+            "plan_paso",
+            1
+        )
     )
 
+    paso_plan = max(
+        1,
+        min(
+            len(pasos_plan),
+            paso_plan
+        )
+    )
 
     st.caption(
-        "La programación se obtiene directamente "
-        "de la base de datos."
+        f"Paso {paso_plan} de {len(pasos_plan)} · "
+        f"{pasos_plan[paso_plan - 1]}"
+    )
+
+    st.progress(
+        paso_plan / len(pasos_plan)
     )
 
 
     # =====================================================
-    # SEMANA Y SESIÓN
+    # OBTENER CONTEXTO DE LA SESIÓN
     # =====================================================
 
-    col1, col2 = st.columns(
-        2
-    )
-
-
-    with col1:
-
-        semana = st.selectbox(
-            "Semana",
-            list(
-                range(
-                    1,
-                    53
-                )
-            ),
-            index=None,
-            placeholder="Selecciona una semana..."
-        )
-
-
-    with col2:
-
-        sesion = st.selectbox(
-            "Sesión",
-            [
-                1,
-                2,
-                3,
-                4
-            ],
-            index=None,
-            placeholder="Selecciona una sesión..."
-        )
-
-
-    if (
-        semana is None
-        or
-        sesion is None
+    def contexto_plan(
+        semana_plan,
+        sesion_plan
     ):
 
-        st.info(
-            "Selecciona una semana y una sesión "
-            "para comenzar."
+        bloque_plan, nombre_bloque_plan = obtener_bloque(
+            int(semana_plan)
         )
 
-        st.stop()
-
-
-    # =====================================================
-    # BLOQUE
-    # =====================================================
-
-    bloque, nombre_bloque = obtener_bloque(
-        semana
-    )
-
-
-    fila_semana = (
-        df_distribucion[
+        fila_semana_plan = (
             df_distribucion[
-                "Semana"
-            ]
-            ==
-            semana
-        ]
-    )
-
-
-    columna_sesion = (
-        f"Sesión {sesion}"
-    )
-
-
-    if (
-        fila_semana.empty
-        or
-        columna_sesion
-        not in
-        df_distribucion.columns
-    ):
-
-        st.error(
-            "No se encontró la sesión programada."
-        )
-
-        st.stop()
-
-
-    tipo_sesion = limpiar_texto(
-        fila_semana
-        .iloc[0][
-            columna_sesion
-        ]
-    )
-
-
-    st.info(
-        f"Bloque {bloque} · "
-        f"{nombre_bloque} · "
-        f"Semana {semana} · "
-        f"Sesión {sesion}"
-    )
-
-
-    st.metric(
-        "Tipo de sesión",
-        tipo_sesion
-    )
-
-
-    # =====================================================
-    # LEER LISTA DE EJERCICIOS
-    # =====================================================
-
-    df_lista = leer_hoja(
-        HOJAS_EJERCICIOS[
-            bloque
-        ]
-    )
-
-
-    primera_columna = (
-        df_lista
-        .columns[0]
-    )
-
-
-    coincidencia = (
-        df_lista[
-            df_lista[
-                primera_columna
-            ]
-            .astype(str)
-            .str.strip()
-            .str.lower()
-            ==
-            tipo_sesion.lower()
-        ]
-    )
-
-
-    ejercicios = []
-
-
-    # =====================================================
-    # FORMATO PRINCIPAL DE LA BASE
-    # =====================================================
-
-    if not coincidencia.empty:
-
-        indice = (
-            coincidencia
-            .index[0]
-        )
-
-
-        fila = (
-            df_lista
-            .loc[
-                indice
-            ]
-        )
-
-
-        for columna in (
-            df_lista
-            .columns[
-                1:6
-            ]
-        ):
-
-            nombre = limpiar_texto(
-                fila[
-                    columna
-                ]
-            )
-
-
-            if (
-                nombre
-                and
-                not nombre
-                .lower()
-                .startswith(
-                    "opción"
-                )
-            ):
-
-                ejercicios.append(
-                    nombre
-                )
-
-
-    # =====================================================
-    # FORMATO ALTERNATIVO
-    # =====================================================
-
-    if not ejercicios:
-
-        for i in range(
-            len(
-                df_lista
-            )
-        ):
-
-            valor = limpiar_texto(
-                df_lista
-                .iloc[
-                    i,
-                    0
-                ]
-            )
-
-
-            if (
-                valor.lower()
+                df_distribucion["Semana"]
                 ==
-                tipo_sesion.lower()
+                int(semana_plan)
+            ]
+        )
+
+        columna_plan = (
+            f"Sesión {int(sesion_plan)}"
+        )
+
+        if (
+            fila_semana_plan.empty
+            or
+            columna_plan not in df_distribucion.columns
+        ):
+
+            raise ValueError(
+                "No se encontró la sesión programada."
+            )
+
+
+        tipo_plan = limpiar_texto(
+            fila_semana_plan.iloc[0][
+                columna_plan
+            ]
+        )
+
+
+        df_lista_plan = leer_hoja(
+            HOJAS_EJERCICIOS[
+                bloque_plan
+            ]
+        )
+
+
+        primera_columna_plan = (
+            df_lista_plan.columns[0]
+        )
+
+
+        coincidencia_plan = (
+            df_lista_plan[
+                df_lista_plan[
+                    primera_columna_plan
+                ]
+                .astype(str)
+                .str.strip()
+                .str.lower()
+                ==
+                tipo_plan.lower()
+            ]
+        )
+
+
+        ejercicios_plan = []
+
+
+        # =============================================
+        # FORMATO PRINCIPAL
+        # =============================================
+
+        if not coincidencia_plan.empty:
+
+            indice_plan = (
+                coincidencia_plan.index[0]
+            )
+
+            fila_plan = (
+                df_lista_plan.loc[
+                    indice_plan
+                ]
+            )
+
+            for columna in (
+                df_lista_plan.columns[1:6]
             ):
+
+                nombre = limpiar_texto(
+                    fila_plan[columna]
+                )
 
                 if (
-                    i + 1
-                    <
-                    len(
-                        df_lista
+                    nombre
+                    and
+                    not nombre.lower().startswith(
+                        "opción"
                     )
                 ):
 
-                    fila_siguiente = (
-                        df_lista
-                        .iloc[
-                            i + 1
-                        ]
+                    ejercicios_plan.append(
+                        nombre
                     )
 
 
-                    for valor_ejercicio in (
-                        fila_siguiente
-                        .iloc[
-                            1:6
-                        ]
-                    ):
+        # =============================================
+        # FORMATO ALTERNATIVO
+        # =============================================
 
-                        ejercicio = limpiar_texto(
-                            valor_ejercicio
-                        )
+        if not ejercicios_plan:
 
-
-                        if ejercicio:
-
-                            ejercicios.append(
-                                ejercicio
-                            )
-
-                break
-
-
-    # =====================================================
-    # ELIMINAR DUPLICADOS
-    # =====================================================
-
-    ejercicios = list(
-        dict.fromkeys(
-            ejercicios
-        )
-    )
-
-
-    if not ejercicios:
-
-        st.error(
-            f"No se encontraron ejercicios "
-            f"para {tipo_sesion}."
-        )
-
-        st.stop()
-
-
-    # =====================================================
-    # SELECCIÓN DE EJERCICIOS
-    # =====================================================
-
-    st.divider()
-
-
-    st.subheader(
-        "Ejercicios"
-    )
-
-
-    cantidad = st.slider(
-        "Cantidad de ejercicios",
-        min_value=1,
-        max_value=min(
-            5,
-            len(
-                ejercicios
-            )
-        ),
-        value=min(
-            3,
-            len(
-                ejercicios
-            )
-        )
-    )
-
-
-    modo = st.radio(
-        "Modo de selección",
-        [
-            "Manual",
-            "Aleatorio"
-        ],
-        horizontal=True
-    )
-
-
-    if modo == "Manual":
-
-        seleccion = st.multiselect(
-            "Selecciona los ejercicios",
-            ejercicios,
-            max_selections=cantidad
-        )
-
-
-    else:
-
-        clave = (
-            f"aleatorio_"
-            f"{bloque}_"
-            f"{semana}_"
-            f"{sesion}_"
-            f"{tipo_sesion}_"
-            f"{cantidad}"
-        )
-
-
-        if st.button(
-            "Generar selección",
-            use_container_width=True
-        ):
-
-            st.session_state[
-                clave
-            ] = random.sample(
-                ejercicios,
-                cantidad
-            )
-
-
-        seleccion = (
-            st.session_state.get(
-                clave,
-                []
-            )
-        )
-
-
-        if seleccion:
-
-            st.write(
-                "**Ejercicios seleccionados:**"
-            )
-
-
-            for numero, ejercicio in enumerate(
-                seleccion,
-                start=1
+            for i in range(
+                len(df_lista_plan)
             ):
 
-                st.write(
-                    f"{numero}. {ejercicio}"
+                valor = limpiar_texto(
+                    df_lista_plan.iloc[
+                        i,
+                        0
+                    ]
                 )
 
+                if (
+                    valor.lower()
+                    ==
+                    tipo_plan.lower()
+                ):
+
+                    if (
+                        i + 1
+                        <
+                        len(df_lista_plan)
+                    ):
+
+                        fila_siguiente = (
+                            df_lista_plan.iloc[
+                                i + 1
+                            ]
+                        )
+
+                        for valor_ejercicio in (
+                            fila_siguiente.iloc[1:6]
+                        ):
+
+                            ejercicio = limpiar_texto(
+                                valor_ejercicio
+                            )
+
+                            if ejercicio:
+
+                                ejercicios_plan.append(
+                                    ejercicio
+                                )
+
+                    break
+
+
+        ejercicios_plan = list(
+            dict.fromkeys(
+                ejercicios_plan
+            )
+        )
+
+
+        if not ejercicios_plan:
+
+            raise ValueError(
+                f"No se encontraron ejercicios para "
+                f"{tipo_plan}."
+            )
+
+
+        return {
+            "Bloque":
+                bloque_plan,
+
+            "Nombre bloque":
+                nombre_bloque_plan,
+
+            "Tipo":
+                tipo_plan,
+
+            "Ejercicios":
+                ejercicios_plan,
+        }
+
 
     # =====================================================
-    # CREAR PLAN DE CARGA
+    # NORMALIZAR NOMBRES
     # =====================================================
 
-    if seleccion:
+    def normalizar_nombre_plan(
+        texto
+    ):
 
-        st.divider()
+        texto = limpiar_texto(
+            texto
+        ).lower()
+
+        texto = unicodedata.normalize(
+            "NFKD",
+            texto
+        )
+
+        texto = "".join(
+            caracter
+            for caracter in texto
+            if not unicodedata.combining(
+                caracter
+            )
+        )
+
+        return " ".join(
+            texto.split()
+        )
 
 
-        df_carga = leer_hoja(
+    # =====================================================
+    # CONSTRUIR CARGA DE LA SESIÓN
+    # =====================================================
+
+    def construir_carga_plan(
+        bloque_plan,
+        seleccion_plan
+    ):
+
+        df_carga_plan = leer_hoja(
             HOJAS_CARGA[
-                bloque
+                int(
+                    bloque_plan
+                )
             ]
         )
 
 
-        # =================================================
-        # VALIDAR COLUMNAS NUEVAS
-        # =================================================
-
-        columnas_requeridas_carga = [
+        columnas_requeridas = [
             "Ejercicio",
             "Series/Boulders",
             "Movimientos",
@@ -3843,130 +3900,68 @@ elif pagina == "Planear sesión":
         ]
 
 
-        columnas_faltantes_carga = [
+        faltantes = [
             columna
-            for columna in columnas_requeridas_carga
+            for columna in columnas_requeridas
             if columna
-            not in df_carga.columns
+            not in df_carga_plan.columns
         ]
 
 
-        if columnas_faltantes_carga:
+        if faltantes:
 
-            st.error(
-                "La hoja de carga no tiene "
-                "la estructura nueva."
-            )
-
-
-            st.write(
-                "**Columnas faltantes:**"
-            )
-
-
-            for columna in columnas_faltantes_carga:
-
-                st.write(
-                    f"• {columna}"
+            raise ValueError(
+                "Faltan columnas en la hoja de carga: "
+                +
+                ", ".join(
+                    faltantes
                 )
-
-
-            st.info(
-                "La hoja debe contener: "
-                "Ejercicio · Series/Boulders · "
-                "Movimientos · Intentos · RPE objetivo."
             )
 
-            st.stop()
 
-
-        # =================================================
-        # CONVERTIR A NÚMEROS
-        # =================================================
-
-        columnas_numericas_carga = [
+        for columna in [
             "Series/Boulders",
             "Movimientos",
             "Intentos",
             "RPE objetivo",
-        ]
+        ]:
 
-
-        for columna in columnas_numericas_carga:
-
-            df_carga[
+            df_carga_plan[
                 columna
             ] = pd.to_numeric(
-                df_carga[
+                df_carga_plan[
                     columna
                 ],
                 errors="coerce"
             )
-                    # =================================================
-        # NORMALIZAR NOMBRES PARA EVITAR ERRORES DE MATCH
-        # =================================================
-
-        import unicodedata
 
 
-        def normalizar_nombre(texto):
-
-            texto = limpiar_texto(
-                texto
-            )
-
-            texto = texto.lower()
-
-            texto = unicodedata.normalize(
-                "NFKD",
-                texto
-            )
-
-            texto = "".join(
-                caracter
-                for caracter in texto
-                if not unicodedata.combining(
-                    caracter
-                )
-            )
-
-            texto = " ".join(
-                texto.split()
-            )
-
-            return texto
-
-
-        df_carga[
+        df_carga_plan[
             "Ejercicio normalizado"
         ] = (
-            df_carga[
+            df_carga_plan[
                 "Ejercicio"
             ]
             .apply(
-                normalizar_nombre
+                normalizar_nombre_plan
             )
         )
 
 
-        # =================================================
-        # CREAR PLAN POR EJERCICIO
-        # =================================================
+        filas = []
 
-        filas_plan = []
-
-        ejercicios_sin_carga = []
+        sin_carga = []
 
 
-        for ejercicio in seleccion:
+        for ejercicio in seleccion_plan:
 
             coincidencia_carga = (
-                df_carga[
-                    df_carga[
+                df_carga_plan[
+                    df_carga_plan[
                         "Ejercicio normalizado"
                     ]
                     ==
-                    normalizar_nombre(
+                    normalizar_nombre_plan(
                         ejercicio
                     )
                 ]
@@ -3975,7 +3970,7 @@ elif pagina == "Planear sesión":
 
             if coincidencia_carga.empty:
 
-                ejercicios_sin_carga.append(
+                sin_carga.append(
                     ejercicio
                 )
 
@@ -3983,92 +3978,57 @@ elif pagina == "Planear sesión":
 
 
             fila = (
-                coincidencia_carga
-                .iloc[0]
+                coincidencia_carga.iloc[0]
             )
 
 
-            series_boulders = pd.to_numeric(
-                fila[
-                    "Series/Boulders"
-                ],
-                errors="coerce"
+            series_boulders = num(
+                fila.get(
+                    "Series/Boulders",
+                    0
+                )
             )
 
 
-            movimientos = pd.to_numeric(
-                fila[
-                    "Movimientos"
-                ],
-                errors="coerce"
+            movimientos = num(
+                fila.get(
+                    "Movimientos",
+                    0
+                )
             )
 
 
-            intentos = pd.to_numeric(
-                fila[
-                    "Intentos"
-                ],
-                errors="coerce"
+            intentos = num(
+                fila.get(
+                    "Intentos",
+                    0
+                )
             )
 
 
-            rpe_objetivo = pd.to_numeric(
-                fila[
-                    "RPE objetivo"
-                ],
-                errors="coerce"
+            rpe_objetivo = num(
+                fila.get(
+                    "RPE objetivo",
+                    0
+                )
             )
 
 
-            if pd.isna(
-                series_boulders
-            ):
-                series_boulders = 0
-
-
-            if pd.isna(
+            volumen = (
                 movimientos
-            ):
-                movimientos = 0
-
-
-            if pd.isna(
+                *
                 intentos
-            ):
-                intentos = 0
+            )
 
 
-            if pd.isna(
+            carga = (
+                volumen
+                *
                 rpe_objetivo
-            ):
-                rpe_objetivo = 0
-
-
-            # =============================================
-            # NUEVA FÓRMULA
-            # =============================================
-
-            volumen_ejercicio = (
-                float(
-                    movimientos
-                )
-                *
-                float(
-                    intentos
-                )
             )
 
 
-            carga_ejercicio = (
-                volumen_ejercicio
-                *
-                float(
-                    rpe_objetivo
-                )
-            )
-
-
-            filas_plan.append(
+            filas.append(
                 {
                     "Ejercicio":
                         ejercicio,
@@ -4095,1188 +4055,1804 @@ elif pagina == "Planear sesión":
 
                     "Volumen":
                         float(
-                            volumen_ejercicio
+                            volumen
                         ),
 
                     "Carga":
                         float(
-                            carga_ejercicio
+                            carga
                         ),
                 }
             )
 
-        # =================================================
-        # EJERCICIOS SIN DATOS DE CARGA
-        # =================================================
 
-        if ejercicios_sin_carga:
-
-            st.warning(
-                "Algunos ejercicios seleccionados "
-                "no tienen datos en la hoja de carga:"
+        df_plan_wizard = (
+            pd.DataFrame(
+                filas
             )
-
-
-            for ejercicio in ejercicios_sin_carga:
-
-                st.write(
-                    f"• {ejercicio}"
-                )
-
-
-        df_plan = pd.DataFrame(
-            filas_plan
         )
 
 
-        if df_plan.empty:
+        return (
+            df_plan_wizard,
+            sin_carga
+        )
 
-            st.warning(
-                "No se encontraron datos de carga "
-                "para los ejercicios seleccionados."
+
+    # =====================================================
+    # CONTEXTO COMPACTO
+    # =====================================================
+
+    def mostrar_contexto_compacto(
+        contexto,
+        semana_plan,
+        sesion_plan
+    ):
+
+        st.info(
+            f"Semana {semana_plan} · "
+            f"Sesión {sesion_plan} · "
+            f"Bloque {contexto['Bloque']} · "
+            f"{contexto['Tipo']}"
+        )
+
+
+    # =====================================================
+    # PASO 1 · SESIÓN
+    # =====================================================
+
+    if paso_plan == 1:
+
+        st.subheader(
+            "1. Sesión"
+        )
+
+
+        semana_guardada = (
+            st.session_state.get(
+                "plan_semana"
             )
+        )
+
+
+        sesion_guardada = (
+            st.session_state.get(
+                "plan_sesion"
+            )
+        )
+
+
+        semana = st.selectbox(
+            "Semana",
+            list(
+                range(
+                    1,
+                    53
+                )
+            ),
+            index=(
+                int(
+                    semana_guardada
+                )
+                -
+                1
+                if semana_guardada
+                else None
+            ),
+            placeholder=(
+                "Selecciona una semana..."
+            ),
+            key="_plan_semana_widget"
+        )
+
+
+        sesion = st.selectbox(
+            "Sesión",
+            [
+                1,
+                2,
+                3,
+                4
+            ],
+            index=(
+                int(
+                    sesion_guardada
+                )
+                -
+                1
+                if sesion_guardada
+                else None
+            ),
+            placeholder=(
+                "Selecciona una sesión..."
+            ),
+            key="_plan_sesion_widget"
+        )
+
+
+        contexto_previo = None
+
+
+        if (
+            semana is not None
+            and
+            sesion is not None
+        ):
+
+            try:
+
+                contexto_previo = (
+                    contexto_plan(
+                        semana,
+                        sesion
+                    )
+                )
+
+
+                mostrar_contexto_compacto(
+                    contexto_previo,
+                    semana,
+                    sesion
+                )
+
+
+            except Exception as error:
+
+                st.error(
+                    str(
+                        error
+                    )
+                )
+
+
+        # =============================================
+        # NAVEGACIÓN
+        # =============================================
+
+        with st.container(
+            key="nav_planear"
+        ):
+
+            if st.button(
+                "Siguiente →",
+                type="primary",
+                use_container_width=True,
+                disabled=(
+                    semana is None
+                    or
+                    sesion is None
+                    or
+                    contexto_previo is None
+                ),
+                key="plan_next_1"
+            ):
+
+                cambio_contexto = (
+                    st.session_state.get(
+                        "plan_semana"
+                    )
+                    !=
+                    int(
+                        semana
+                    )
+                    or
+                    st.session_state.get(
+                        "plan_sesion"
+                    )
+                    !=
+                    int(
+                        sesion
+                    )
+                )
+
+
+                st.session_state[
+                    "plan_semana"
+                ] = int(
+                    semana
+                )
+
+
+                st.session_state[
+                    "plan_sesion"
+                ] = int(
+                    sesion
+                )
+
+
+                if cambio_contexto:
+
+                    for clave in [
+                        "plan_cantidad",
+                        "plan_modo",
+                        "plan_seleccion",
+                        "plan_acondicionamiento",
+                    ]:
+
+                        st.session_state.pop(
+                            clave,
+                            None
+                        )
+
+
+                st.session_state[
+                    "plan_paso"
+                ] = 2
+
+
+                st.rerun()
+
+
+    # =====================================================
+    # PASOS 2–4 NECESITAN SESIÓN BASE
+    # =====================================================
+
+    else:
+
+        semana = (
+            st.session_state.get(
+                "plan_semana"
+            )
+        )
+
+
+        sesion = (
+            st.session_state.get(
+                "plan_sesion"
+            )
+        )
+
+
+        if (
+            semana is None
+            or
+            sesion is None
+        ):
+
+            st.session_state[
+                "plan_paso"
+            ] = 1
+
+            st.rerun()
+
+
+        try:
+
+            contexto = contexto_plan(
+                semana,
+                sesion
+            )
+
+
+        except Exception as error:
+
+            st.error(
+                str(
+                    error
+                )
+            )
+
+
+            if st.button(
+                "← Volver a sesión",
+                use_container_width=True
+            ):
+
+                st.session_state[
+                    "plan_paso"
+                ] = 1
+
+                st.rerun()
+
 
             st.stop()
 
 
-        # =================================================
-        # MOSTRAR PLAN
-        # =================================================
-
-        st.subheader(
-            "Plan de la sesión"
+        bloque = (
+            contexto[
+                "Bloque"
+            ]
         )
 
 
-        df_plan_visual = (
-            df_plan.copy()
+        nombre_bloque = (
+            contexto[
+                "Nombre bloque"
+            ]
         )
 
 
-        for columna in [
-            "Series/Boulders",
-            "Movimientos",
-            "Intentos",
-            "Volumen",
-            "Carga"
-        ]:
-
-            df_plan_visual[
-                columna
-            ] = (
-                pd.to_numeric(
-                    df_plan_visual[
-                        columna
-                    ],
-                    errors="coerce"
-                )
-                .round(
-                    0
-                )
-            )
-
-
-        df_plan_visual[
-            "RPE objetivo"
-        ] = (
-            pd.to_numeric(
-                df_plan_visual[
-                    "RPE objetivo"
-                ],
-                errors="coerce"
-            )
-            .round(
-                1
-            )
+        tipo_sesion = (
+            contexto[
+                "Tipo"
+            ]
         )
 
 
-        st.dataframe(
-            df_plan_visual,
-            use_container_width=True,
-            hide_index=True
+        ejercicios = (
+            contexto[
+                "Ejercicios"
+            ]
+        )
+
+
+        mostrar_contexto_compacto(
+            contexto,
+            semana,
+            sesion
         )
 
 
         # =================================================
-        # TOTALES DE LA SESIÓN
+        # PASO 2 · EJERCICIOS
         # =================================================
 
-        volumen_total = (
-            pd.to_numeric(
-                df_plan[
-                    "Volumen"
-                ],
-                errors="coerce"
-            )
-            .fillna(0)
-            .sum()
-        )
+        if paso_plan == 2:
 
-
-        carga_planificada = (
-            pd.to_numeric(
-                df_plan[
-                    "Carga"
-                ],
-                errors="coerce"
-            )
-            .fillna(0)
-            .sum()
-        )
-
-
-        intentos_planificados_total = (
-            pd.to_numeric(
-                df_plan[
-                    "Intentos"
-                ],
-                errors="coerce"
-            )
-            .fillna(0)
-            .sum()
-        )
-
-
-        # =================================================
-        # RPE REPRESENTATIVO DE LA SESIÓN
-        #
-        # RPE ponderado por volumen:
-        #
-        # carga total / volumen total
-        # =================================================
-
-        if volumen_total > 0:
-
-            rpe_medio = (
-                carga_planificada
-                /
-                volumen_total
+            st.subheader(
+                "2. Ejercicios"
             )
 
 
-        else:
-
-            rpe_medio = 0
-
-
-        # =================================================
-        # MÉTRICAS
-        # =================================================
-
-        col1, col2, col3, col4 = (
-            st.columns(
-                4
-            )
-        )
-
-
-        col1.metric(
-            "Intentos planificados",
-            f"{intentos_planificados_total:.0f}"
-        )
-
-
-        col2.metric(
-            "Volumen planificado",
-            f"{volumen_total:.0f}"
-        )
-
-
-        col3.metric(
-            "RPE objetivo",
-            f"{rpe_medio:.1f}"
-        )
-
-
-        col4.metric(
-            "Carga planificada",
-            f"{carga_planificada:.0f}"
-        )
-
-
-        st.caption(
-            "Volumen = movimientos × intentos totales. "
-            "La carga de cada ejercicio = volumen × RPE."
-        )
-
-
-        # =====================================================
-        # ACONDICIONAMIENTO FÍSICO
-        # =====================================================
-
-        st.divider()
-
-
-        st.subheader(
-            "Acondicionamiento físico"
-        )
-
-
-        agregar_fisico = st.toggle(
-            "Agregar acondicionamiento físico a esta sesión",
-            value=False,
-            key=(
-                f"agregar_fisico_"
-                f"{semana}_"
-                f"{sesion}"
-            )
-        )
-
-
-        acondicionamiento = {
-            "Activo":
-                False,
-
-            "Tipo":
-                None,
-
-            "Momento":
-                None,
-
-            "Ejercicios":
-                [],
-        }
-
-
-        if agregar_fisico:
-
-            if not BASE_FISICO_CONECTADA:
-
-                st.error(
-                    "No se pudo conectar con la base "
-                    "de acondicionamiento físico."
-                )
-
-                st.stop()
-
-
-            st.caption(
-                "El acondicionamiento formará parte "
-                "de esta misma sesión de escalada."
-            )
-
-
-            tipos_fisico = sorted(
-                df_ejercicios_fisico[
-                    "Tipo"
-                ]
-                .dropna()
-                .astype(str)
-                .str.strip()
-                .unique()
-                .tolist()
-            )
-
-
-            tipo_fisico = st.selectbox(
-                "Tipo de acondicionamiento",
-                tipos_fisico,
-                index=None,
-                placeholder="Selecciona el tipo...",
-                key=(
-                    f"tipo_fisico_"
-                    f"{semana}_"
-                    f"{sesion}"
+            cantidad_guardada = int(
+                st.session_state.get(
+                    "plan_cantidad",
+                    min(
+                        3,
+                        len(
+                            ejercicios
+                        )
+                    )
                 )
             )
 
 
-            momento_fisico = st.radio(
-                "Momento",
+            cantidad_guardada = max(
+                1,
+                min(
+                    cantidad_guardada,
+                    min(
+                        5,
+                        len(
+                            ejercicios
+                        )
+                    )
+                )
+            )
+
+
+            cantidad = st.slider(
+                "Cantidad de ejercicios",
+                min_value=1,
+                max_value=min(
+                    5,
+                    len(
+                        ejercicios
+                    )
+                ),
+                value=cantidad_guardada,
+                key="_plan_cantidad_widget"
+            )
+
+
+            modo_guardado = (
+                st.session_state.get(
+                    "plan_modo",
+                    "Manual"
+                )
+            )
+
+
+            modo = st.radio(
+                "Selección",
                 [
-                    "Antes de escalar",
-                    "Después de escalar"
+                    "Manual",
+                    "Aleatorio"
                 ],
                 horizontal=True,
-                key=(
-                    f"momento_fisico_"
-                    f"{semana}_"
-                    f"{sesion}"
-                )
+                index=(
+                    0
+                    if modo_guardado
+                    ==
+                    "Manual"
+                    else 1
+                ),
+                key="_plan_modo_widget"
             )
 
 
-            if tipo_fisico is not None:
-
-                df_tipo_fisico = (
-                    df_ejercicios_fisico[
-                        df_ejercicios_fisico[
-                            "Tipo"
-                        ]
-                        .astype(str)
-                        .str.strip()
-                        ==
-                        tipo_fisico
-                    ]
-                    .copy()
+            seleccion_guardada = [
+                ejercicio
+                for ejercicio in
+                st.session_state.get(
+                    "plan_seleccion",
+                    []
                 )
+                if ejercicio in ejercicios
+            ]
 
 
-                opciones_ejercicios = sorted(
-                    df_tipo_fisico[
-                        "Ejercicio"
-                    ]
-                    .dropna()
-                    .astype(str)
-                    .str.strip()
-                    .unique()
-                    .tolist()
-                )
+            if modo == "Manual":
 
-
-                numero_ejercicios_fisico = (
-                    st.number_input(
-                        "Número de ejercicios",
-                        min_value=1,
-                        max_value=10,
-                        value=3,
-                        step=1,
-                        key=(
-                            f"numero_fisico_"
-                            f"{semana}_"
-                            f"{sesion}"
-                        )
+                seleccion_actual = (
+                    st.multiselect(
+                        "Ejercicios",
+                        ejercicios,
+                        default=(
+                            seleccion_guardada[
+                                :cantidad
+                            ]
+                        ),
+                        max_selections=(
+                            cantidad
+                        ),
+                        key="_plan_seleccion_widget"
                     )
                 )
 
 
-                ejercicios_fisicos = []
+            else:
 
-
-                ejercicios_utilizados = set()
-
-
-                for i in range(
-                    int(
-                        numero_ejercicios_fisico
+                if (
+                    len(
+                        seleccion_guardada
                     )
+                    !=
+                    cantidad
                 ):
 
-                    with st.expander(
-                        f"Ejercicio {i + 1}",
-                        expanded=True
-                    ):
-
-                        ejercicio_fisico = (
-                            st.selectbox(
-                                "Ejercicio",
-                                opciones_ejercicios,
-                                index=None,
-                                placeholder=(
-                                    "Selecciona ejercicio..."
-                                ),
-                                key=(
-                                    f"ejercicio_fisico_"
-                                    f"{semana}_"
-                                    f"{sesion}_"
-                                    f"{i}"
-                                )
-                            )
-                        )
-
-
-                        if ejercicio_fisico is not None:
-
-                            if (
-                                ejercicio_fisico
-                                in
-                                ejercicios_utilizados
-                            ):
-
-                                st.warning(
-                                    "Este ejercicio ya fue seleccionado."
-                                )
-
-                                continue
-
-
-                            ejercicios_utilizados.add(
-                                ejercicio_fisico
-                            )
-
-
-                            fila_ejercicio = (
-                                df_tipo_fisico[
-                                    df_tipo_fisico[
-                                        "Ejercicio"
-                                    ]
-                                    .astype(str)
-                                    .str.strip()
-                                    ==
-                                    ejercicio_fisico
-                                ]
-                                .iloc[0]
-                            )
-
-
-                            equipo = limpiar_texto(
-                                fila_ejercicio.get(
-                                    "Equipo",
-                                    ""
-                                )
-                            )
-
-
-                            zona_principal = limpiar_texto(
-                                fila_ejercicio.get(
-                                    "Zona principal",
-                                    ""
-                                )
-                            )
-
-
-                            col_info1, col_info2 = (
-                                st.columns(
-                                    2
-                                )
-                            )
-
-
-                            col_info1.caption(
-                                f"Equipo: "
-                                f"{equipo if equipo else '—'}"
-                            )
-
-
-                            col_info2.caption(
-                                f"Zona principal: "
-                                f"{zona_principal if zona_principal else '—'}"
-                            )
-
-
-                            col1_f, col2_f = (
-                                st.columns(
-                                    2
-                                )
-                            )
-
-
-                            series = (
-                                col1_f.number_input(
-                                    "Series",
-                                    min_value=1,
-                                    max_value=20,
-                                    value=3,
-                                    step=1,
-                                    key=(
-                                        f"series_fisico_"
-                                        f"{semana}_"
-                                        f"{sesion}_"
-                                        f"{i}"
-                                    )
-                                )
-                            )
-
-
-                            repeticiones = (
-                                col2_f.number_input(
-                                    "Repeticiones",
-                                    min_value=1,
-                                    max_value=100,
-                                    value=8,
-                                    step=1,
-                                    key=(
-                                        f"reps_fisico_"
-                                        f"{semana}_"
-                                        f"{sesion}_"
-                                        f"{i}"
-                                    )
-                                )
-                            )
-
-
-                            col3_f, col4_f = (
-                                st.columns(
-                                    2
-                                )
-                            )
-
-
-                            carga_externa = (
-                                col3_f.number_input(
-                                    "Carga externa (kg)",
-                                    min_value=0.0,
-                                    value=0.0,
-                                    step=0.5,
-                                    key=(
-                                        f"carga_fisico_"
-                                        f"{semana}_"
-                                        f"{sesion}_"
-                                        f"{i}"
-                                    )
-                                )
-                            )
-
-
-                            rpe_objetivo = (
-                                col4_f.number_input(
-                                    "RPE objetivo",
-                                    min_value=1.0,
-                                    max_value=10.0,
-                                    value=7.0,
-                                    step=0.5,
-                                    key=(
-                                        f"rpe_fisico_"
-                                        f"{semana}_"
-                                        f"{sesion}_"
-                                        f"{i}"
-                                    )
-                                )
-                            )
-
-
-                            ejercicios_fisicos.append(
-                                {
-                                    "Ejercicio":
-                                        ejercicio_fisico,
-
-                                    "Tipo":
-                                        tipo_fisico,
-
-                                    "Equipo":
-                                        equipo,
-
-                                    "Zona principal":
-                                        zona_principal,
-
-                                    "Series":
-                                        int(
-                                            series
-                                        ),
-
-                                    "Repeticiones":
-                                        int(
-                                            repeticiones
-                                        ),
-
-                                    "Carga externa":
-                                        float(
-                                            carga_externa
-                                        ),
-
-                                    "RPE objetivo":
-                                        float(
-                                            rpe_objetivo
-                                        ),
-                                }
-                            )
-
-
-                # =================================================
-                # CALCULAR CARGA FÍSICA
-                # =================================================
-
-                resultado_carga_fisica = (
-                    calcular_carga_fisica(
-                        ejercicios_fisicos,
-                        momento_fisico,
-                        df_ejercicios_fisico,
-                        df_reglas_fisico
-                    )
-                )
-
-
-                carga_por_zona = (
-                    resultado_carga_fisica[
-                        "Resultados"
-                    ]
-                )
-
-
-                # =================================================
-                # COMPATIBILIDAD
-                # =================================================
-
-                compatibilidad = (
-                    calcular_compatibilidad(
-                        tipo_sesion,
-                        carga_por_zona,
-                        momento_fisico
-                    )
-                )
-
-
-                acondicionamiento = {
-
-                    "Activo":
-                        True,
-
-                    "Tipo":
-                        tipo_fisico,
-
-                    "Momento":
-                        momento_fisico,
-
-                    "Factor momento":
-                        resultado_carga_fisica[
-                            "Factor"
-                        ],
-
-                    "Ejercicios":
-                        ejercicios_fisicos,
-
-                    "Carga por zona":
-                        carga_por_zona,
-
-                    "Compatibilidad":
-                        compatibilidad,
-                }
-
-
-                # =================================================
-                # RESUMEN ACONDICIONAMIENTO
-                # =================================================
-
-                if ejercicios_fisicos:
-
-                    st.divider()
-
-
-                    st.markdown(
-                        "### Resumen del acondicionamiento"
-                    )
-
-
-                    col_f1, col_f2 = (
-                        st.columns(
-                            2
+                    seleccion_guardada = []
+
+
+                if st.button(
+                    "🎲 Generar selección",
+                    use_container_width=True,
+                    key="plan_randomizar"
+                ):
+
+                    seleccion_guardada = (
+                        random.sample(
+                            ejercicios,
+                            cantidad
                         )
                     )
 
 
-                    col_f1.write(
-                        f"**Tipo:** "
-                        f"{tipo_fisico}"
+                    st.session_state[
+                        "plan_seleccion"
+                    ] = (
+                        seleccion_guardada
                     )
 
 
-                    col_f2.write(
-                        f"**Momento:** "
-                        f"{momento_fisico}"
-                    )
+                seleccion_actual = (
+                    seleccion_guardada
+                )
 
 
-                    st.caption(
-                        "Factor aplicado: "
-                        f"{resultado_carga_fisica['Factor']:.1f}"
-                    )
-
+                if seleccion_actual:
 
                     for numero, ejercicio in enumerate(
-                        ejercicios_fisicos,
+                        seleccion_actual,
                         start=1
                     ):
 
                         st.write(
-                            f"**{numero}. "
-                            f"{ejercicio['Ejercicio']}** — "
-                            f"{ejercicio['Series']} × "
-                            f"{ejercicio['Repeticiones']} · "
-                            f"{ejercicio['Carga externa']:.1f} kg · "
-                            f"RPE "
-                            f"{ejercicio['RPE objetivo']:.1f}"
+                            f"**{numero}.** "
+                            f"{ejercicio}"
                         )
 
 
-                    # =========================================
-                    # CARGA POR ZONA
-                    # =========================================
+            df_plan = (
+                pd.DataFrame()
+            )
 
-                    st.markdown(
-                        "### Carga física por zona"
+
+            ejercicios_sin_carga = []
+
+
+            if seleccion_actual:
+
+                try:
+
+                    (
+                        df_plan,
+                        ejercicios_sin_carga
+                    ) = construir_carga_plan(
+                        bloque,
+                        seleccion_actual
                     )
 
 
-                    filas_carga = []
+                except Exception as error:
+
+                    st.error(
+                        str(
+                            error
+                        )
+                    )
 
 
-                    for zona, datos in (
-                        carga_por_zona.items()
-                    ):
+            if ejercicios_sin_carga:
 
-                        filas_carga.append(
-                            {
-                                "Zona":
-                                    zona,
+                st.warning(
+                    "Sin datos de carga: "
+                    +
+                    ", ".join(
+                        ejercicios_sin_carga
+                    )
+                )
 
-                                "Carga":
-                                    round(
-                                        datos[
-                                            "Carga"
-                                        ],
-                                        1
-                                    ),
 
-                                "Nivel":
-                                    datos[
-                                        "Nivel"
-                                    ],
-                            }
+            if not df_plan.empty:
+
+                volumen_total = (
+                    pd.to_numeric(
+                        df_plan[
+                            "Volumen"
+                        ],
+                        errors="coerce"
+                    )
+                    .fillna(
+                        0
+                    )
+                    .sum()
+                )
+
+
+                carga_planificada = (
+                    pd.to_numeric(
+                        df_plan[
+                            "Carga"
+                        ],
+                        errors="coerce"
+                    )
+                    .fillna(
+                        0
+                    )
+                    .sum()
+                )
+
+
+                intentos_total = (
+                    pd.to_numeric(
+                        df_plan[
+                            "Intentos"
+                        ],
+                        errors="coerce"
+                    )
+                    .fillna(
+                        0
+                    )
+                    .sum()
+                )
+
+
+                rpe_medio = (
+                    carga_planificada
+                    /
+                    volumen_total
+                    if volumen_total > 0
+                    else 0
+                )
+
+
+                # =========================================
+                # MÉTRICAS EN 2 × 2
+                # =========================================
+
+                col_m1, col_m2 = (
+                    st.columns(
+                        2
+                    )
+                )
+
+
+                col_m1.metric(
+                    "Intentos",
+                    f"{intentos_total:.0f}"
+                )
+
+
+                col_m2.metric(
+                    "RPE objetivo",
+                    f"{rpe_medio:.1f}"
+                )
+
+
+                col_m3, col_m4 = (
+                    st.columns(
+                        2
+                    )
+                )
+
+
+                col_m3.metric(
+                    "Volumen",
+                    f"{volumen_total:.0f}"
+                )
+
+
+                col_m4.metric(
+                    "Carga",
+                    f"{carga_planificada:.0f}"
+                )
+
+
+                # =========================================
+                # DETALLE SECUNDARIO
+                # =========================================
+
+                with st.expander(
+                    "Ver detalle de carga",
+                    expanded=False
+                ):
+
+                    df_visual = (
+                        df_plan.copy()
+                    )
+
+
+                    for columna in [
+                        "Series/Boulders",
+                        "Movimientos",
+                        "Intentos",
+                        "Volumen",
+                        "Carga",
+                    ]:
+
+                        df_visual[
+                            columna
+                        ] = (
+                            pd.to_numeric(
+                                df_visual[
+                                    columna
+                                ],
+                                errors="coerce"
+                            )
+                            .round(
+                                0
+                            )
                         )
 
 
-                    df_carga_fisica_visual = (
-                        pd.DataFrame(
-                            filas_carga
+                    df_visual[
+                        "RPE objetivo"
+                    ] = (
+                        pd.to_numeric(
+                            df_visual[
+                                "RPE objetivo"
+                            ],
+                            errors="coerce"
+                        )
+                        .round(
+                            1
                         )
                     )
 
 
                     st.dataframe(
-                        df_carga_fisica_visual,
+                        df_visual,
                         use_container_width=True,
                         hide_index=True
                     )
 
 
-                    niveles_altos = sum(
-                        1
-                        for datos in (
-                            carga_por_zona.values()
-                        )
-                        if datos[
-                            "Nivel"
+            seleccion_valida = (
+                len(
+                    seleccion_actual
+                )
+                ==
+                cantidad
+                and
+                not df_plan.empty
+                and
+                len(
+                    df_plan
+                )
+                ==
+                cantidad
+                and
+                not ejercicios_sin_carga
+            )
+
+
+            # =============================================
+            # NAVEGACIÓN
+            # =============================================
+
+            with st.container(
+                key="nav_planear"
+            ):
+
+                col_back, col_next = (
+                    st.columns(
+                        2
+                    )
+                )
+
+
+                if col_back.button(
+                    "← Atrás",
+                    use_container_width=True,
+                    key="plan_back_2"
+                ):
+
+                    st.session_state[
+                        "plan_paso"
+                    ] = 1
+
+                    st.rerun()
+
+
+                if col_next.button(
+                    "Siguiente →",
+                    type="primary",
+                    use_container_width=True,
+                    disabled=(
+                        not seleccion_valida
+                    ),
+                    key="plan_next_2"
+                ):
+
+                    st.session_state[
+                        "plan_cantidad"
+                    ] = int(
+                        cantidad
+                    )
+
+
+                    st.session_state[
+                        "plan_modo"
+                    ] = modo
+
+
+                    st.session_state[
+                        "plan_seleccion"
+                    ] = list(
+                        seleccion_actual
+                    )
+
+
+                    st.session_state[
+                        "plan_paso"
+                    ] = 3
+
+
+                    st.rerun()
+
+
+        # =================================================
+        # PASO 3 · FÍSICO
+        # =================================================
+
+        elif paso_plan == 3:
+
+            seleccion = (
+                st.session_state.get(
+                    "plan_seleccion",
+                    []
+                )
+            )
+
+
+            (
+                df_plan,
+                ejercicios_sin_carga
+            ) = construir_carga_plan(
+                bloque,
+                seleccion
+            )
+
+
+            if (
+                df_plan.empty
+                or
+                ejercicios_sin_carga
+            ):
+
+                st.session_state[
+                    "plan_paso"
+                ] = 2
+
+                st.rerun()
+
+
+            st.subheader(
+                "3. Acondicionamiento físico"
+            )
+
+
+            st.caption(
+                "Opcional. Si no lo necesitas, "
+                "continúa al resumen."
+            )
+
+
+            acond_guardado = (
+                st.session_state.get(
+                    "plan_acondicionamiento",
+                    {}
+                )
+            )
+
+
+            agregar_fisico = st.toggle(
+                "Agregar acondicionamiento físico",
+                value=bool(
+                    acond_guardado.get(
+                        "Activo",
+                        False
+                    )
+                ),
+                key="_plan_fisico_activo_widget"
+            )
+
+
+            acondicionamiento_actual = {
+                "Activo": False,
+                "Tipo": None,
+                "Momento": None,
+                "Ejercicios": [],
+            }
+
+
+            puede_avanzar_fisico = True
+
+
+            if agregar_fisico:
+
+                if not BASE_FISICO_CONECTADA:
+
+                    st.error(
+                        "No se pudo conectar "
+                        "con la base física."
+                    )
+
+                    puede_avanzar_fisico = False
+
+
+                else:
+
+                    tipos_fisico = sorted(
+                        df_ejercicios_fisico[
+                            "Tipo"
                         ]
-                        ==
-                        "ALTA"
+                        .dropna()
+                        .astype(str)
+                        .str.strip()
+                        .unique()
+                        .tolist()
                     )
 
 
-                    niveles_medios = sum(
-                        1
-                        for datos in (
-                            carga_por_zona.values()
-                        )
-                        if datos[
-                            "Nivel"
-                        ]
-                        ==
-                        "MEDIA"
-                    )
-
-
-                    niveles_bajos = sum(
-                        1
-                        for datos in (
-                            carga_por_zona.values()
-                        )
-                        if datos[
-                            "Nivel"
-                        ]
-                        ==
-                        "BAJA"
-                    )
-
-
-                    col_n1, col_n2, col_n3 = (
-                        st.columns(
-                            3
+                    tipo_previo = (
+                        acond_guardado.get(
+                            "Tipo"
                         )
                     )
 
 
-                    col_n1.metric(
-                        "Zonas ALTA",
-                        niveles_altos
+                    tipo_index = (
+                        tipos_fisico.index(
+                            tipo_previo
+                        )
+                        if tipo_previo
+                        in tipos_fisico
+                        else None
                     )
 
 
-                    col_n2.metric(
-                        "Zonas MEDIA",
-                        niveles_medios
+                    tipo_fisico = (
+                        st.selectbox(
+                            "Tipo",
+                            tipos_fisico,
+                            index=(
+                                tipo_index
+                            ),
+                            placeholder=(
+                                "Selecciona el tipo..."
+                            ),
+                            key="_plan_tipo_fisico_widget"
+                        )
                     )
 
 
-                    col_n3.metric(
-                        "Zonas BAJA",
-                        niveles_bajos
+                    momento_previo = (
+                        acond_guardado.get(
+                            "Momento",
+                            "Después de escalar"
+                        )
                     )
 
 
-                    # =========================================
-                    # RECOMENDACIONES
-                    # =========================================
-
-                    st.markdown(
-                        "### Recomendaciones para la escalada"
+                    momento_fisico = (
+                        st.radio(
+                            "Momento",
+                            [
+                                "Antes de escalar",
+                                "Después de escalar",
+                            ],
+                            horizontal=True,
+                            index=(
+                                0
+                                if momento_previo
+                                ==
+                                "Antes de escalar"
+                                else 1
+                            ),
+                            key="_plan_momento_fisico_widget"
+                        )
                     )
 
 
-                    hay_alertas = False
+                    ejercicios_previos = (
+                        acond_guardado.get(
+                            "Ejercicios",
+                            []
+                        )
+                    )
 
 
-                    for zona, datos in (
-                        carga_por_zona.items()
-                    ):
+                    numero_previo = (
+                        len(
+                            ejercicios_previos
+                        )
+                        if ejercicios_previos
+                        else 3
+                    )
 
-                        nivel = (
-                            datos[
+
+                    numero_ejercicios = (
+                        st.number_input(
+                            "Número de ejercicios",
+                            min_value=1,
+                            max_value=10,
+                            value=int(
+                                numero_previo
+                            ),
+                            step=1,
+                            key="_plan_num_fisico_widget"
+                        )
+                    )
+
+
+                    ejercicios_fisicos = []
+
+                    ejercicios_utilizados = set()
+
+
+                    if tipo_fisico is not None:
+
+                        df_tipo_fisico = (
+                            df_ejercicios_fisico[
+                                df_ejercicios_fisico[
+                                    "Tipo"
+                                ]
+                                .astype(str)
+                                .str.strip()
+                                ==
+                                tipo_fisico
+                            ]
+                            .copy()
+                        )
+
+
+                        opciones_fisico = sorted(
+                            df_tipo_fisico[
+                                "Ejercicio"
+                            ]
+                            .dropna()
+                            .astype(str)
+                            .str.strip()
+                            .unique()
+                            .tolist()
+                        )
+
+
+                        for i in range(
+                            int(
+                                numero_ejercicios
+                            )
+                        ):
+
+                            previo = (
+                                ejercicios_previos[i]
+                                if i
+                                <
+                                len(
+                                    ejercicios_previos
+                                )
+                                else {}
+                            )
+
+
+                            with st.expander(
+                                f"Ejercicio {i + 1}",
+                                expanded=(
+                                    i == 0
+                                )
+                            ):
+
+                                nombre_previo = (
+                                    previo.get(
+                                        "Ejercicio"
+                                    )
+                                )
+
+
+                                indice_previo = (
+                                    opciones_fisico.index(
+                                        nombre_previo
+                                    )
+                                    if nombre_previo
+                                    in opciones_fisico
+                                    else None
+                                )
+
+
+                                ejercicio_fisico = (
+                                    st.selectbox(
+                                        "Ejercicio",
+                                        opciones_fisico,
+                                        index=(
+                                            indice_previo
+                                        ),
+                                        placeholder=(
+                                            "Selecciona ejercicio..."
+                                        ),
+                                        key=(
+                                            f"_plan_fisico_ej_{i}"
+                                        )
+                                    )
+                                )
+
+
+                                if ejercicio_fisico is None:
+
+                                    continue
+
+
+                                if (
+                                    ejercicio_fisico
+                                    in
+                                    ejercicios_utilizados
+                                ):
+
+                                    st.warning(
+                                        "Este ejercicio ya "
+                                        "fue seleccionado."
+                                    )
+
+                                    continue
+
+
+                                ejercicios_utilizados.add(
+                                    ejercicio_fisico
+                                )
+
+
+                                fila_ejercicio = (
+                                    df_tipo_fisico[
+                                        df_tipo_fisico[
+                                            "Ejercicio"
+                                        ]
+                                        .astype(str)
+                                        .str.strip()
+                                        ==
+                                        ejercicio_fisico
+                                    ]
+                                    .iloc[0]
+                                )
+
+
+                                equipo = limpiar_texto(
+                                    fila_ejercicio.get(
+                                        "Equipo",
+                                        ""
+                                    )
+                                )
+
+
+                                zona_principal = (
+                                    limpiar_texto(
+                                        fila_ejercicio.get(
+                                            "Zona principal",
+                                            ""
+                                        )
+                                    )
+                                )
+
+
+                                st.caption(
+                                    f"{equipo or 'Sin equipo'} · "
+                                    f"{zona_principal or 'Sin zona'}"
+                                )
+
+
+                                col_f1, col_f2 = (
+                                    st.columns(
+                                        2
+                                    )
+                                )
+
+
+                                series = (
+                                    col_f1.number_input(
+                                        "Series",
+                                        min_value=1,
+                                        max_value=20,
+                                        value=int(
+                                            previo.get(
+                                                "Series",
+                                                3
+                                            )
+                                        ),
+                                        step=1,
+                                        key=(
+                                            f"_plan_fisico_series_{i}"
+                                        )
+                                    )
+                                )
+
+
+                                repeticiones = (
+                                    col_f2.number_input(
+                                        "Repeticiones",
+                                        min_value=1,
+                                        max_value=100,
+                                        value=int(
+                                            previo.get(
+                                                "Repeticiones",
+                                                8
+                                            )
+                                        ),
+                                        step=1,
+                                        key=(
+                                            f"_plan_fisico_reps_{i}"
+                                        )
+                                    )
+                                )
+
+
+                                col_f3, col_f4 = (
+                                    st.columns(
+                                        2
+                                    )
+                                )
+
+
+                                carga_externa = (
+                                    col_f3.number_input(
+                                        "Carga externa (kg)",
+                                        min_value=0.0,
+                                        value=float(
+                                            previo.get(
+                                                "Carga externa",
+                                                0.0
+                                            )
+                                        ),
+                                        step=0.5,
+                                        key=(
+                                            f"_plan_fisico_carga_{i}"
+                                        )
+                                    )
+                                )
+
+
+                                rpe_objetivo = (
+                                    col_f4.number_input(
+                                        "RPE objetivo",
+                                        min_value=1.0,
+                                        max_value=10.0,
+                                        value=float(
+                                            previo.get(
+                                                "RPE objetivo",
+                                                7.0
+                                            )
+                                        ),
+                                        step=0.5,
+                                        key=(
+                                            f"_plan_fisico_rpe_{i}"
+                                        )
+                                    )
+                                )
+
+
+                                ejercicios_fisicos.append(
+                                    {
+                                        "Ejercicio":
+                                            ejercicio_fisico,
+
+                                        "Tipo":
+                                            tipo_fisico,
+
+                                        "Equipo":
+                                            equipo,
+
+                                        "Zona principal":
+                                            zona_principal,
+
+                                        "Series":
+                                            int(
+                                                series
+                                            ),
+
+                                        "Repeticiones":
+                                            int(
+                                                repeticiones
+                                            ),
+
+                                        "Carga externa":
+                                            float(
+                                                carga_externa
+                                            ),
+
+                                        "RPE objetivo":
+                                            float(
+                                                rpe_objetivo
+                                            ),
+                                    }
+                                )
+
+
+                    if tipo_fisico is None:
+
+                        st.info(
+                            "Selecciona un tipo para "
+                            "configurar el físico."
+                        )
+
+                        puede_avanzar_fisico = False
+
+
+                    elif not ejercicios_fisicos:
+
+                        st.info(
+                            "Selecciona al menos un "
+                            "ejercicio físico."
+                        )
+
+                        puede_avanzar_fisico = False
+
+
+                    else:
+
+                        resultado_carga_fisica = (
+                            calcular_carga_fisica(
+                                ejercicios_fisicos,
+                                momento_fisico,
+                                df_ejercicios_fisico,
+                                df_reglas_fisico
+                            )
+                        )
+
+
+                        carga_por_zona = (
+                            resultado_carga_fisica[
+                                "Resultados"
+                            ]
+                        )
+
+
+                        compatibilidad = (
+                            calcular_compatibilidad(
+                                tipo_sesion,
+                                carga_por_zona,
+                                momento_fisico
+                            )
+                        )
+
+
+                        acondicionamiento_actual = {
+                            "Activo": True,
+                            "Tipo": tipo_fisico,
+                            "Momento": momento_fisico,
+                            "Factor momento":
+                                resultado_carga_fisica[
+                                    "Factor"
+                                ],
+                            "Ejercicios":
+                                ejercicios_fisicos,
+                            "Carga por zona":
+                                carga_por_zona,
+                            "Compatibilidad":
+                                compatibilidad,
+                        }
+
+
+                        nivel_compatibilidad = (
+                            compatibilidad[
                                 "Nivel"
                             ]
                         )
 
 
-                        recomendacion = (
-                            datos[
-                                "Recomendación"
+                        puntaje = (
+                            compatibilidad[
+                                "Puntaje"
                             ]
                         )
 
 
-                        if nivel == "ALTA":
+                        if (
+                            nivel_compatibilidad
+                            ==
+                            "COMPATIBLE"
+                        ):
 
-                            hay_alertas = True
-
-
-                            st.error(
-                                f"🔴 **{zona} · ALTA**\n\n"
-                                f"{recomendacion}"
+                            st.success(
+                                f"✅ Compatible · "
+                                f"interferencia "
+                                f"{puntaje:.1f}"
                             )
 
 
-                        elif nivel == "MEDIA":
-
-                            hay_alertas = True
-
+                        elif (
+                            nivel_compatibilidad
+                            ==
+                            "REVISAR"
+                        ):
 
                             st.warning(
-                                f"🟠 **{zona} · MEDIA**\n\n"
-                                f"{recomendacion}"
-                            )
-
-
-                    if not hay_alertas:
-
-                        st.success(
-                            "✅ Todas las zonas están en carga BAJA. "
-                            "No hay restricciones específicas "
-                            "para la sesión de escalada."
-                        )
-
-
-                    # =========================================
-                    # COMPATIBILIDAD ESCALADA + FÍSICO
-                    # =========================================
-
-                    st.divider()
-
-
-                    st.markdown(
-                        "### Compatibilidad escalada + físico"
-                    )
-
-
-                    nivel_compatibilidad = (
-                        compatibilidad[
-                            "Nivel"
-                        ]
-                    )
-
-
-                    puntaje_compatibilidad = (
-                        compatibilidad[
-                            "Puntaje"
-                        ]
-                    )
-
-
-                    coincidencias_compatibilidad = (
-                        compatibilidad[
-                            "Coincidencias"
-                        ]
-                    )
-
-
-                    if (
-                        nivel_compatibilidad
-                        ==
-                        "COMPATIBLE"
-                    ):
-
-                        st.success(
-                            "✅ **COMPATIBLE**\n\n"
-                            "La carga del acondicionamiento físico "
-                            "presenta poca interferencia con las zonas "
-                            "más demandadas por esta sesión de escalada."
-                        )
-
-
-                    elif (
-                        nivel_compatibilidad
-                        ==
-                        "REVISAR"
-                    ):
-
-                        st.warning(
-                            "🟠 **REVISAR**\n\n"
-                            "Existe coincidencia entre algunas zonas "
-                            "cargadas en el acondicionamiento físico "
-                            "y las demandas de la sesión de escalada."
-                        )
-
-
-                    else:
-
-                        st.error(
-                            "🔴 **ALTA INTERFERENCIA**\n\n"
-                            "El acondicionamiento físico carga varias "
-                            "de las mismas zonas que serán muy demandadas "
-                            "durante esta sesión de escalada."
-                        )
-
-
-                    st.metric(
-                        "Puntaje de interferencia",
-                        f"{puntaje_compatibilidad:.1f}"
-                    )
-
-
-                    st.caption(
-                        "Menor puntaje = mayor compatibilidad. "
-                        "El resultado considera la demanda de la "
-                        "sesión de escalada, la carga física por zona "
-                        "y si el acondicionamiento se realiza antes "
-                        "o después de escalar."
-                    )
-
-
-                    # =========================================
-                    # ZONAS DE INTERFERENCIA
-                    # =========================================
-
-                    if coincidencias_compatibilidad:
-
-                        st.markdown(
-                            "#### Zonas a considerar"
-                        )
-
-
-                        filas_compatibilidad = []
-
-
-                        mapa_demanda_texto = {
-                            0:
-                                "Nula",
-
-                            1:
-                                "Baja",
-
-                            2:
-                                "Media",
-
-                            3:
-                                "Alta"
-                        }
-
-
-                        for coincidencia_item in (
-                            coincidencias_compatibilidad
-                        ):
-
-                            demanda_numero = (
-                                coincidencia_item[
-                                    "Demanda escalada"
-                                ]
-                            )
-
-
-                            filas_compatibilidad.append(
-                                {
-                                    "Zona":
-                                        coincidencia_item[
-                                            "Zona"
-                                        ],
-
-                                    "Demanda escalada":
-                                        mapa_demanda_texto.get(
-                                            demanda_numero,
-                                            str(
-                                                demanda_numero
-                                            )
-                                        ),
-
-                                    "Carga física":
-                                        coincidencia_item[
-                                            "Carga física"
-                                        ],
-
-                                    "Interferencia":
-                                        coincidencia_item[
-                                            "Puntaje"
-                                        ],
-                                }
-                            )
-
-
-                        df_compatibilidad_visual = (
-                            pd.DataFrame(
-                                filas_compatibilidad
-                            )
-                        )
-
-
-                        st.dataframe(
-                            df_compatibilidad_visual,
-                            use_container_width=True,
-                            hide_index=True
-                        )
-
-
-                    else:
-
-                        st.info(
-                            "No se detectaron coincidencias relevantes "
-                            "entre la carga física y las zonas más "
-                            "demandadas por esta sesión de escalada."
-                        )
-
-
-                    # =========================================
-                    # LECTURA PARA COACH
-                    # =========================================
-
-                    st.markdown(
-                        "#### Lectura para el coach"
-                    )
-
-
-                    if (
-                        nivel_compatibilidad
-                        ==
-                        "COMPATIBLE"
-                    ):
-
-                        st.write(
-                            "La combinación puede mantenerse "
-                            "como está planificada."
-                        )
-
-
-                    elif (
-                        nivel_compatibilidad
-                        ==
-                        "REVISAR"
-                    ):
-
-                        if (
-                            momento_fisico
-                            ==
-                            "Antes de escalar"
-                        ):
-
-                            st.write(
-                                "Conviene revisar el volumen o la intensidad "
-                                "del acondicionamiento antes de escalar, "
-                                "especialmente en las zonas señaladas."
+                                f"🟠 Revisar · "
+                                f"interferencia "
+                                f"{puntaje:.1f}"
                             )
 
 
                         else:
 
-                            st.write(
-                                "La combinación es exigente, pero al realizar "
-                                "el físico después de escalar se reduce su "
-                                "interferencia con el rendimiento principal "
-                                "de la sesión."
+                            st.error(
+                                f"🔴 Alta interferencia · "
+                                f"{puntaje:.1f}"
                             )
 
 
-                    else:
-
-                        if (
-                            momento_fisico
-                            ==
-                            "Antes de escalar"
+                        with st.expander(
+                            "Ver análisis físico",
+                            expanded=False
                         ):
 
-                            st.write(
-                                "Considera mover el acondicionamiento físico "
-                                "después de escalar o reducir la carga de las "
-                                "zonas con mayor coincidencia."
+                            filas_carga = []
+
+
+                            for zona, datos in (
+                                carga_por_zona.items()
+                            ):
+
+                                filas_carga.append(
+                                    {
+                                        "Zona":
+                                            zona,
+
+                                        "Carga":
+                                            round(
+                                                datos[
+                                                    "Carga"
+                                                ],
+                                                1
+                                            ),
+
+                                        "Nivel":
+                                            datos[
+                                                "Nivel"
+                                            ],
+
+                                        "Recomendación":
+                                            datos[
+                                                "Recomendación"
+                                            ],
+                                    }
+                                )
+
+
+                            st.dataframe(
+                                pd.DataFrame(
+                                    filas_carga
+                                ),
+                                use_container_width=True,
+                                hide_index=True
                             )
 
 
-                        else:
-
-                            st.write(
-                                "La carga combinada de la sesión es alta. "
-                                "Conviene revisar las zonas señaladas antes "
-                                "de añadir más volumen físico."
+                            coincidencias = (
+                                compatibilidad.get(
+                                    "Coincidencias",
+                                    []
+                                )
                             )
 
 
-                # =====================================================
-        # GUARDAR SESIÓN EN SESSION STATE
-        # =====================================================
+                            if coincidencias:
 
-        if (
-            len(
-                seleccion
-            )
-            ==
-            cantidad
-            and
-            len(
-                df_plan
-            )
-            ==
-            cantidad
-        ):
+                                st.markdown(
+                                    "**Zonas a considerar**"
+                                )
 
-            ejercicios_detalle = (
-                df_plan
-                .to_dict(
-                    orient="records"
+
+                                st.dataframe(
+                                    pd.DataFrame(
+                                        coincidencias
+                                    ),
+                                    use_container_width=True,
+                                    hide_index=True
+                                )
+
+
+            # =============================================
+            # NAVEGACIÓN
+            # =============================================
+
+            with st.container(
+                key="nav_planear"
+            ):
+
+                col_back, col_next = (
+                    st.columns(
+                        2
+                    )
+                )
+
+
+                if col_back.button(
+                    "← Atrás",
+                    use_container_width=True,
+                    key="plan_back_3"
+                ):
+
+                    st.session_state[
+                        "plan_paso"
+                    ] = 2
+
+                    st.rerun()
+
+
+                if col_next.button(
+                    "Siguiente →",
+                    type="primary",
+                    use_container_width=True,
+                    disabled=(
+                        not puede_avanzar_fisico
+                    ),
+                    key="plan_next_3"
+                ):
+
+                    st.session_state[
+                        "plan_acondicionamiento"
+                    ] = (
+                        acondicionamiento_actual
+                    )
+
+
+                    st.session_state[
+                        "plan_paso"
+                    ] = 4
+
+
+                    st.rerun()
+
+
+        # =================================================
+        # PASO 4 · RESUMEN
+        # =================================================
+
+        else:
+
+            seleccion = (
+                st.session_state.get(
+                    "plan_seleccion",
+                    []
                 )
             )
 
 
-            st.session_state[
-                "sesion_planificada"
-            ] = {
-                "Grupo": grupo_seleccionado,
-                "Semana": int(
-                    semana
-                ),
-                "Sesión": int(
-                    sesion
-                ),
-                "Bloque": int(
-                    bloque
-                ),
-                "Tipo": tipo_sesion,
-                "Ejercicios": seleccion,
-                "Ejercicios detalle": ejercicios_detalle,
-                "Intentos": int(
-                    round(
-                        intentos_planificados_total
+            (
+                df_plan,
+                ejercicios_sin_carga
+            ) = construir_carga_plan(
+                bloque,
+                seleccion
+            )
+
+
+            if (
+                df_plan.empty
+                or
+                ejercicios_sin_carga
+            ):
+
+                st.session_state[
+                    "plan_paso"
+                ] = 2
+
+                st.rerun()
+
+
+            acondicionamiento = (
+                st.session_state.get(
+                    "plan_acondicionamiento",
+                    {
+                        "Activo": False,
+                        "Tipo": None,
+                        "Momento": None,
+                        "Ejercicios": [],
+                    }
+                )
+            )
+
+
+            volumen_total = (
+                pd.to_numeric(
+                    df_plan[
+                        "Volumen"
+                    ],
+                    errors="coerce"
+                )
+                .fillna(
+                    0
+                )
+                .sum()
+            )
+
+
+            carga_planificada = (
+                pd.to_numeric(
+                    df_plan[
+                        "Carga"
+                    ],
+                    errors="coerce"
+                )
+                .fillna(
+                    0
+                )
+                .sum()
+            )
+
+
+            intentos_planificados_total = (
+                pd.to_numeric(
+                    df_plan[
+                        "Intentos"
+                    ],
+                    errors="coerce"
+                )
+                .fillna(
+                    0
+                )
+                .sum()
+            )
+
+
+            rpe_medio = (
+                carga_planificada
+                /
+                volumen_total
+                if volumen_total > 0
+                else 0
+            )
+
+
+            st.subheader(
+                "4. Resumen"
+            )
+
+
+            col_r1, col_r2 = (
+                st.columns(
+                    2
+                )
+            )
+
+
+            col_r1.metric(
+                "Intentos",
+                f"{intentos_planificados_total:.0f}"
+            )
+
+
+            col_r2.metric(
+                "RPE objetivo",
+                f"{rpe_medio:.1f}"
+            )
+
+
+            col_r3, col_r4 = (
+                st.columns(
+                    2
+                )
+            )
+
+
+            col_r3.metric(
+                "Volumen",
+                f"{volumen_total:.0f}"
+            )
+
+
+            col_r4.metric(
+                "Carga",
+                f"{carga_planificada:.0f}"
+            )
+
+
+            with st.expander(
+                "🧗 Ejercicios de escalada",
+                expanded=True
+            ):
+
+                st.dataframe(
+                    df_plan,
+                    use_container_width=True,
+                    hide_index=True
+                )
+
+
+            if acondicionamiento.get(
+                "Activo",
+                False
+            ):
+
+                with st.expander(
+                    "🏋️ Acondicionamiento físico",
+                    expanded=False
+                ):
+
+                    st.write(
+                        f"**Tipo:** "
+                        f"{acondicionamiento.get('Tipo', '-')}"
                     )
-                ),
-                "Volumen": float(
-                    volumen_total
-                ),
-                "RPE": float(
-                    rpe_medio
-                ),
-                "Carga": float(
-                    carga_planificada
-                ),
-                "Acondicionamiento": acondicionamiento,
-            }
 
 
-            st.success(
-                "✅ Sesión lista para registrar."
-            )
+                    st.write(
+                        f"**Momento:** "
+                        f"{acondicionamiento.get('Momento', '-')}"
+                    )
 
 
-            st.caption(
-                f"{len(ejercicios_detalle)} ejercicios · "
-                f"{int(round(intentos_planificados_total))} intentos · "
-                f"{volumen_total:.0f} movimientos estimados · "
-                f"carga {carga_planificada:.0f}"
-            )
+                    st.dataframe(
+                        pd.DataFrame(
+                            acondicionamiento.get(
+                                "Ejercicios",
+                                []
+                            )
+                        ),
+                        use_container_width=True,
+                        hide_index=True
+                    )
+
+
+                    compatibilidad = (
+                        acondicionamiento.get(
+                            "Compatibilidad",
+                            {}
+                        )
+                    )
+
+
+                    if compatibilidad:
+
+                        st.write(
+                            f"**Compatibilidad:** "
+                            f"{compatibilidad.get('Nivel', '-')} · "
+                            f"{compatibilidad.get('Puntaje', 0)}"
+                        )
+
+
+            else:
+
+                st.caption(
+                    "Sin acondicionamiento físico."
+                )
+
+
+            # =============================================
+            # NAVEGACIÓN
+            # =============================================
+
+            with st.container(
+                key="nav_planear"
+            ):
+
+                col_back, col_finish = (
+                    st.columns(
+                        2
+                    )
+                )
+
+
+                if col_back.button(
+                    "← Atrás",
+                    use_container_width=True,
+                    key="plan_back_4"
+                ):
+
+                    st.session_state[
+                        "plan_paso"
+                    ] = 3
+
+                    st.rerun()
+
+
+                if col_finish.button(
+                    "✅ Guardar sesión",
+                    type="primary",
+                    use_container_width=True,
+                    key="plan_finish"
+                ):
+
+                    ejercicios_detalle = (
+                        df_plan.to_dict(
+                            orient="records"
+                        )
+                    )
+
+
+                    st.session_state[
+                        "sesion_planificada"
+                    ] = {
+                        "Grupo":
+                            grupo_seleccionado,
+
+                        "Semana":
+                            int(
+                                semana
+                            ),
+
+                        "Sesión":
+                            int(
+                                sesion
+                            ),
+
+                        "Bloque":
+                            int(
+                                bloque
+                            ),
+
+                        "Tipo":
+                            tipo_sesion,
+
+                        "Ejercicios":
+                            list(
+                                seleccion
+                            ),
+
+                        "Ejercicios detalle":
+                            ejercicios_detalle,
+
+                        "Intentos":
+                            int(
+                                round(
+                                    intentos_planificados_total
+                                )
+                            ),
+
+                        "Volumen":
+                            float(
+                                volumen_total
+                            ),
+
+                        "RPE":
+                            float(
+                                rpe_medio
+                            ),
+
+                        "Carga":
+                            float(
+                                carga_planificada
+                            ),
+
+                        "Acondicionamiento":
+                            acondicionamiento,
+                    }
+
+
+                    st.success(
+                        "✅ Sesión lista para registrar."
+                    )
+
+
+                    st.balloons()
             # =========================================================
 # RESUMEN DE SESIÓN
 # =========================================================
