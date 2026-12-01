@@ -18,13 +18,19 @@ st.set_page_config(
 # =========================================================
 # INTERFAZ MOBILE-FIRST
 # =========================================================
-
 st.markdown(
     """
     <style>
+
     :root {
         --adamanta-radius: 14px;
+        --adamanta-touch: 48px;
     }
+
+
+    /* =====================================================
+       CONTENEDOR PRINCIPAL
+       ===================================================== */
 
     .block-container {
         max-width: 1120px;
@@ -34,178 +40,781 @@ st.markdown(
         padding-right: 1.25rem;
     }
 
-    h1, h2, h3, h4,
-    p, label,
-    [data-testid="stMarkdownContainer"] {
+
+    /* =====================================================
+       TEXTO
+       ===================================================== */
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    label,
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stWidgetLabel"] {
+
         word-break: normal !important;
         overflow-wrap: break-word !important;
         hyphens: none !important;
+
     }
+
 
     h1 {
-    font-size: 1.75rem !important;
-    line-height: 1.2 !important;
-    margin-top: 0 !important;
-    margin-bottom: .65rem !important;
-    padding-top: .15rem !important;
 
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
+        font-size: clamp(
+            1.8rem,
+            5vw,
+            2.6rem
+        ) !important;
 
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
-}
-[data-testid="stHeadingWithActionElements"] {
-    overflow: visible !important;
-}
+        line-height: 1.12 !important;
 
-[data-testid="stHeadingWithActionElements"] h1,
-[data-testid="stHeadingWithActionElements"] h2,
-[data-testid="stHeadingWithActionElements"] h3 {
-    overflow: visible !important;
-    white-space: normal !important;
-}
+    }
+
 
     h2 {
-        font-size: clamp(1.35rem, 4vw, 1.9rem) !important;
+
+        font-size: clamp(
+            1.35rem,
+            4vw,
+            1.9rem
+        ) !important;
+
         line-height: 1.18 !important;
+
     }
 
+
     h3 {
-        font-size: clamp(1.12rem, 3.5vw, 1.45rem) !important;
+
+        font-size: clamp(
+            1.12rem,
+            3.5vw,
+            1.45rem
+        ) !important;
+
         line-height: 1.22 !important;
+
     }
+
+
+    [data-testid="stHeadingWithActionElements"] {
+
+        overflow: visible !important;
+
+    }
+
+
+    [data-testid="stHeadingWithActionElements"] h1,
+    [data-testid="stHeadingWithActionElements"] h2,
+    [data-testid="stHeadingWithActionElements"] h3 {
+
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+
+    }
+
+
+    /* =====================================================
+       BOTONES
+       ===================================================== */
 
     .stButton > button,
     .stDownloadButton > button {
+
         width: 100%;
-        min-height: 3rem;
-        border-radius: var(--adamanta-radius);
-        padding: .65rem .9rem;
+
+        min-height: var(
+            --adamanta-touch
+        );
+
+        border-radius: var(
+            --adamanta-radius
+        );
+
+        padding:
+            .65rem
+            .9rem;
+
         white-space: normal !important;
+
         line-height: 1.2 !important;
+
         font-weight: 650;
+
+        touch-action: manipulation;
+
     }
 
-    div[data-testid="stMetric"] {
-        border: 1px solid rgba(128, 128, 128, .18);
-        border-radius: var(--adamanta-radius);
-        padding: .7rem .8rem;
-        min-width: 0;
-    }
 
-    div[data-testid="stMetricLabel"] p {
+    .stButton > button p,
+    .stDownloadButton > button p {
+
         white-space: normal !important;
+
         word-break: normal !important;
+
         overflow-wrap: break-word !important;
+
+        text-align: center;
+
         line-height: 1.15 !important;
+
     }
 
-    div[data-testid="stMetricValue"] {
-        line-height: 1.05 !important;
-    }
+
+    /* =====================================================
+       INPUTS
+       ===================================================== */
 
     div[data-baseweb="select"] > div,
     input,
     textarea {
-        min-height: 2.8rem;
+
+        min-height: 2.9rem;
+
         font-size: 1rem !important;
+
+        border-radius: 12px !important;
+
     }
+
+
+    [data-testid="stNumberInput"] button {
+
+        min-width: 2.8rem;
+
+        min-height: 2.8rem;
+
+    }
+
+
+    [data-testid="stWidgetLabel"] p {
+
+        white-space: normal !important;
+
+        line-height: 1.2 !important;
+
+    }
+
+
+    /* =====================================================
+       MÉTRICAS
+       ===================================================== */
+
+    div[data-testid="stMetric"] {
+
+        width: 100%;
+
+        min-width: 0;
+
+        height: 100%;
+
+        padding:
+            .75rem
+            .8rem;
+
+        border:
+
+            1px solid
+            rgba(
+                128,
+                128,
+                128,
+                .18
+            );
+
+        border-radius:
+            var(
+                --adamanta-radius
+            );
+
+    }
+
+
+    div[data-testid="stMetricLabel"] {
+
+        min-width: 0 !important;
+
+    }
+
+
+    div[data-testid="stMetricLabel"] p {
+
+        white-space: normal !important;
+
+        word-break: normal !important;
+
+        overflow-wrap: break-word !important;
+
+        line-height: 1.15 !important;
+
+    }
+
+
+    div[data-testid="stMetricValue"] {
+
+        line-height: 1.05 !important;
+
+        white-space: normal !important;
+
+        overflow: visible !important;
+
+    }
+
+
+    /* =====================================================
+       TABLAS
+       ===================================================== */
+
+    [data-testid="stDataFrame"] {
+
+        width: 100% !important;
+
+        max-width: 100% !important;
+
+        overflow: hidden;
+
+        border-radius:
+            var(
+                --adamanta-radius
+            );
+
+    }
+
+
+    [data-testid="stDataFrame"] > div {
+
+        max-width: 100% !important;
+
+    }
+
+
+    [data-testid="stDataFrame"] canvas {
+
+        max-width: 100%;
+
+    }
+
+
+    /* =====================================================
+       EXPANDERS
+       ===================================================== */
 
     div[data-testid="stExpander"] {
-        border-radius: var(--adamanta-radius);
+
+        border-radius:
+            var(
+                --adamanta-radius
+            );
+
         overflow: hidden;
+
     }
 
-    /* Botones Atrás / Siguiente del wizard */
+
+    div[data-testid="stExpander"] summary {
+
+        min-height: 3rem;
+
+    }
+
+
+    div[data-testid="stExpander"] summary p {
+
+        white-space: normal !important;
+
+        line-height: 1.2 !important;
+
+    }
+
+
+    /* =====================================================
+       MENSAJES
+       ===================================================== */
+
+    [data-testid="stAlert"] {
+
+        border-radius:
+            var(
+                --adamanta-radius
+            );
+
+    }
+
+
+    [data-testid="stAlert"] p {
+
+        white-space: normal !important;
+
+        overflow-wrap: break-word !important;
+
+    }
+
+
+    /* =====================================================
+       BOTONES ATRÁS / SIGUIENTE
+       ===================================================== */
+
     .st-key-nav_planear {
+
         position: sticky;
+
         bottom: .55rem;
+
         z-index: 999;
+
         padding: .55rem;
+
         margin-top: 1rem;
-        border: 1px solid rgba(128, 128, 128, .2);
+
+        border:
+
+            1px solid
+            rgba(
+                128,
+                128,
+                128,
+                .20
+            );
+
         border-radius: 16px;
-        background: rgba(18, 18, 18, .86);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+
+        background:
+
+            rgba(
+                18,
+                18,
+                18,
+                .90
+            );
+
+        backdrop-filter:
+            blur(
+                14px
+            );
+
+        -webkit-backdrop-filter:
+            blur(
+                14px
+            );
+
     }
 
-    @media (prefers-color-scheme: light) {
+
+    @media (
+        prefers-color-scheme: light
+    ) {
+
         .st-key-nav_planear {
-            background: rgba(255, 255, 255, .92);
+
+            background:
+
+                rgba(
+                    255,
+                    255,
+                    255,
+                    .94
+                );
+
         }
+
     }
 
-    @media (max-width: 768px) {
+
+    /* =====================================================
+       TABLET / CELULAR
+       ===================================================== */
+
+    @media (
+        max-width: 768px
+    ) {
 
         .block-container {
-    padding-top: 4.75rem !important;
-    padding-left: .85rem !important;
-    padding-right: .85rem !important;
-    padding-bottom: 6rem !important;
-}
-        h1 {
-            font-size: 1.75rem !important;
-            margin-bottom: .45rem !important;
+
+            padding-top:
+                4.75rem
+                !important;
+
+            padding-left:
+                .85rem
+                !important;
+
+            padding-right:
+                .85rem
+                !important;
+
+            padding-bottom:
+                6rem
+                !important;
+
         }
+
+
+        h1 {
+
+            font-size:
+                1.72rem
+                !important;
+
+            line-height:
+                1.18
+                !important;
+
+            margin-top:
+                0
+                !important;
+
+            margin-bottom:
+                .6rem
+                !important;
+
+            white-space:
+                normal
+                !important;
+
+            overflow:
+                visible
+                !important;
+
+        }
+
 
         h2 {
-            font-size: 1.38rem !important;
+
+            font-size:
+                1.35rem
+                !important;
+
+            line-height:
+                1.22
+                !important;
+
         }
+
 
         h3 {
-            font-size: 1.14rem !important;
+
+            font-size:
+                1.12rem
+                !important;
+
+            line-height:
+                1.25
+                !important;
+
         }
 
-        p, label,
+
+        p,
+        label,
         [data-testid="stMarkdownContainer"] {
-            font-size: .96rem;
-            line-height: 1.35 !important;
+
+            font-size:
+                .95rem;
+
+            line-height:
+                1.35
+                !important;
+
         }
+
+
+        /* =============================================
+           COLUMNAS RESPONSIVE
+           ============================================= */
 
         div[data-testid="stHorizontalBlock"] {
-            flex-wrap: wrap !important;
-            gap: .5rem !important;
+
+            flex-wrap:
+                wrap
+                !important;
+
+            gap:
+                .55rem
+                !important;
+
         }
 
-        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-            flex: 1 1 calc(50% - .5rem) !important;
-            min-width: 150px !important;
+
+        div[data-testid="stHorizontalBlock"]
+        >
+        div[data-testid="stColumn"] {
+
+            flex:
+
+                1
+                1
+                calc(
+                    50%
+                    -
+                    .55rem
+                )
+                !important;
+
+            min-width:
+                145px
+                !important;
+
         }
+
+
+        /* =============================================
+           MÉTRICAS
+           ============================================= */
+
+        div[data-testid="stMetric"] {
+
+            padding:
+                .7rem
+                .72rem;
+
+            min-height:
+                5.2rem;
+
+        }
+
 
         div[data-testid="stMetricLabel"] p {
-            font-size: .76rem !important;
+
+            font-size:
+                .76rem
+                !important;
+
         }
 
+
         div[data-testid="stMetricValue"] {
-            font-size: 1.32rem !important;
+
+            font-size:
+                1.28rem
+                !important;
+
         }
+
+
+        /* =============================================
+           BOTONES
+           ============================================= */
 
         .stButton > button,
         .stDownloadButton > button {
-            min-height: 3.25rem;
-            font-size: 1rem;
+
+            min-height:
+                3rem;
+
+            font-size:
+                .95rem;
+
+            padding:
+                .55rem
+                .7rem;
+
         }
+
+
+        /* =============================================
+           TABLAS
+           ============================================= */
 
         [data-testid="stDataFrame"] {
-            font-size: .86rem;
+
+            font-size:
+                .82rem
+                !important;
+
+            border-radius:
+                12px;
+
         }
+
+
+        /* =============================================
+           SIDEBAR
+           ============================================= */
+
+        [data-testid="stSidebar"] {
+
+            font-size:
+                .94rem;
+
+        }
+
     }
 
-    @media (max-width: 480px) {
 
-        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-            flex: 1 1 100% !important;
-            min-width: 100% !important;
+    /* =====================================================
+       TELÉFONOS PEQUEÑOS
+       ===================================================== */
+
+    @media (
+        max-width: 480px
+    ) {
+
+        .block-container {
+
+            padding-left:
+                .7rem
+                !important;
+
+            padding-right:
+                .7rem
+                !important;
+
         }
 
-        .st-key-nav_planear div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-            flex: 1 1 calc(50% - .35rem) !important;
-            min-width: 0 !important;
+
+        h1 {
+
+            font-size:
+                1.58rem
+                !important;
+
         }
+
+
+        h2 {
+
+            font-size:
+                1.28rem
+                !important;
+
+        }
+
+
+        h3 {
+
+            font-size:
+                1.08rem
+                !important;
+
+        }
+
+
+        /* =============================================
+           COLUMNAS NORMALES → UNA COLUMNA
+           ============================================= */
+
+        div[data-testid="stHorizontalBlock"]
+        >
+        div[data-testid="stColumn"] {
+
+            flex:
+                1
+                1
+                100%
+                !important;
+
+            min-width:
+                100%
+                !important;
+
+        }
+
+
+        /* =============================================
+           NAVEGACIÓN SIGUE EN 2 COLUMNAS
+           ============================================= */
+
+        .st-key-nav_planear
+        div[data-testid="stHorizontalBlock"] {
+
+            flex-wrap:
+                nowrap
+                !important;
+
+        }
+
+
+        .st-key-nav_planear
+        div[data-testid="stHorizontalBlock"]
+        >
+        div[data-testid="stColumn"] {
+
+            flex:
+                1
+                1
+                50%
+                !important;
+
+            min-width:
+                0
+                !important;
+
+        }
+
+
+        .st-key-nav_planear
+        .stButton > button {
+
+            min-height:
+                3.1rem;
+
+            padding:
+                .45rem
+                .35rem;
+
+            font-size:
+                .9rem;
+
+        }
+
+
+        /* =============================================
+           MÉTRICAS MÁS COMPACTAS
+           ============================================= */
+
+        div[data-testid="stMetric"] {
+
+            min-height:
+                auto;
+
+            padding:
+                .65rem
+                .7rem;
+
+        }
+
+
+        div[data-testid="stMetricLabel"] p {
+
+            font-size:
+                .78rem
+                !important;
+
+        }
+
+
+        div[data-testid="stMetricValue"] {
+
+            font-size:
+                1.24rem
+                !important;
+
+        }
+
+
+        /* =============================================
+           TABLAS
+           ============================================= */
+
+        [data-testid="stDataFrame"] {
+
+            max-width:
+                calc(
+                    100vw
+                    -
+                    1.4rem
+                )
+                !important;
+
+        }
+
     }
+
     </style>
     """,
     unsafe_allow_html=True
