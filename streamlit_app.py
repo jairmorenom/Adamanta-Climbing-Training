@@ -2800,6 +2800,232 @@ try:
     )
 
 
+    # =====================================================
+    # VALIDAR ESTRUCTURA DE ALUMNOS
+    # =====================================================
+
+    columnas_alumnos_requeridas = [
+        "Alumno",
+        "Grupo",
+    ]
+
+
+    columnas_faltantes = [
+        columna
+        for columna in columnas_alumnos_requeridas
+        if columna not in df_alumnos.columns
+    ]
+
+
+    if columnas_faltantes:
+
+        st.error(
+            "La hoja 'Alumnos' no tiene "
+            "la estructura necesaria."
+        )
+
+
+        st.write(
+            "Faltan estas columnas:"
+        )
+
+
+        for columna in columnas_faltantes:
+
+            st.write(
+                f"• {columna}"
+            )
+
+
+        st.stop()
+
+
+    # =====================================================
+    # LIMPIAR DATOS
+    # =====================================================
+
+    df_alumnos[
+        "Alumno"
+    ] = (
+        df_alumnos[
+            "Alumno"
+        ]
+        .astype(str)
+        .str.strip()
+    )
+
+
+    df_alumnos[
+        "Grupo"
+    ] = (
+        df_alumnos[
+            "Grupo"
+        ]
+        .astype(str)
+        .str.strip()
+    )
+
+
+    # =====================================================
+    # OBTENER GRUPOS DISPONIBLES
+    # =====================================================
+
+    grupos_disponibles = (
+        df_alumnos[
+            "Grupo"
+        ]
+        .dropna()
+        .astype(str)
+        .str.strip()
+    )
+
+
+    grupos_disponibles = [
+        grupo
+        for grupo in grupos_disponibles.unique().tolist()
+        if grupo
+    ]
+
+
+    grupos_disponibles = sorted(
+        grupos_disponibles
+    )
+
+
+    if not grupos_disponibles:
+
+        st.error(
+            "No hay grupos registrados "
+            "en la hoja 'Alumnos'."
+        )
+
+        st.stop()
+
+
+    # =====================================================
+    # SELECTOR GLOBAL DE GRUPO
+    # =====================================================
+
+    st.sidebar.markdown(
+        "### 👥 Grupo de trabajo"
+    )
+
+
+    grupo_seleccionado = st.sidebar.selectbox(
+        "Selecciona el grupo",
+        grupos_disponibles,
+        key="grupo_seleccionado_global"
+    )
+
+
+    # =====================================================
+    # DETECTAR CAMBIO DE GRUPO
+    #
+    # Si cambiamos de Power Kids A a Power Kids B,
+    # eliminamos cualquier sesión planeada del grupo anterior.
+    # =====================================================
+
+    grupo_anterior = st.session_state.get(
+        "_grupo_anterior"
+    )
+
+
+    if (
+        grupo_anterior is not None
+        and
+        grupo_anterior != grupo_seleccionado
+    ):
+
+        claves_limpiar = [
+            "sesion_planificada",
+            "sesion_lista_para_registrar",
+            "vista_coach_resumen",
+        ]
+
+
+        for clave in claves_limpiar:
+
+            if clave in st.session_state:
+
+                del st.session_state[
+                    clave
+                ]
+
+
+    st.session_state[
+        "_grupo_anterior"
+    ] = grupo_seleccionado
+
+
+    # =====================================================
+    # FILTRAR SOLO ALUMNOS DEL GRUPO ACTUAL
+    # =====================================================
+
+    df_alumnos_grupo = (
+        df_alumnos[
+            df_alumnos[
+                "Grupo"
+            ]
+            ==
+            grupo_seleccionado
+        ]
+        .copy()
+    )
+
+
+    # =====================================================
+    # SI EXISTE COLUMNA "ACTIVO", FILTRAR ACTIVOS
+    # =====================================================
+
+    if "Activo" in df_alumnos_grupo.columns:
+
+        activos_validos = [
+            "sí",
+            "si",
+            "activo",
+            "true",
+            "1",
+            "yes",
+        ]
+
+
+        df_alumnos_grupo = (
+            df_alumnos_grupo[
+                df_alumnos_grupo[
+                    "Activo"
+                ]
+                .astype(str)
+                .str.strip()
+                .str.lower()
+                .isin(
+                    activos_validos
+                )
+            ]
+            .copy()
+        )
+
+
+    # =====================================================
+    # LISTA DE ALUMNOS DEL GRUPO
+    # =====================================================
+
+    alumnos = (
+        df_alumnos_grupo[
+            "Alumno"
+        ]
+        .dropna()
+        .astype(str)
+        .str.strip()
+    )
+
+
+    alumnos = [
+        alumno
+        for alumno in alumnos.tolist()
+        if alumno
+    ]
+
+
     conexion_ok = True
 
 
@@ -2818,7 +3044,6 @@ except Exception as error:
             error
         )
     )
-
 
 # =========================================================
 # SIDEBAR
