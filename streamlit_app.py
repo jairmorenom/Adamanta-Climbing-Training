@@ -3489,22 +3489,13 @@ else:
     )
 
 
-pagina = st.sidebar.radio(
-    _ICONOS_NAVEGACION = {
-    "Inicio": "🏠 Inicio",
-    "Planear sesión": "🧭 Planear sesión",
-    "Resumen de sesión": "📋 Resumen de sesión",
-    "Acondicionamiento físico": "🏋️ Acondicionamiento físico",
-    "Registrar sesión": "✅ Registrar sesión",
-    "Seguimiento": "📈 Seguimiento",
-    "Vista grupo": "👥 Vista grupo",
-    "Alertas": "⚠️ Alertas",
-}
-
+# =========================================================
+# NAVEGACIÓN
+# =========================================================
 
 pagina = st.sidebar.radio(
     "Navegación",
-    [
+    options=[
         "Inicio",
         "Planear sesión",
         "Resumen de sesión",
@@ -3514,10 +3505,6 @@ pagina = st.sidebar.radio(
         "Vista grupo",
         "Alertas",
     ],
-    format_func=lambda opcion: _ICONOS_NAVEGACION.get(
-        opcion,
-        opcion
-    )
 )
 
 
