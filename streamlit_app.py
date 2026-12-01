@@ -3353,38 +3353,7 @@ df_distribucion[
     errors="coerce"
 )
 
-
 # =========================================================
-# ALUMNOS
-# =========================================================
-
-if "Nombre" in df_alumnos.columns:
-
-    alumnos = (
-        df_alumnos[
-            "Nombre"
-        ]
-        .dropna()
-        .astype(str)
-        .str.strip()
-        .tolist()
-    )
-
-
-else:
-
-    alumnos = (
-        df_alumnos
-        .iloc[
-            :,
-            0
-        ]
-        .dropna()
-        .astype(str)
-        .str.strip()
-        .tolist()
-    )
-    # =========================================================
 # INICIO
 # =========================================================
 
@@ -5952,13 +5921,13 @@ elif pagina == "Resumen de sesión":
 
 
             estado = compatibilidad.get(
-                "Estado",
+                "Nivel",
                 ""
             )
 
 
             puntuacion = compatibilidad.get(
-                "Puntuación"
+                "Puntaje"
             )
 
 
@@ -6011,7 +5980,7 @@ elif pagina == "Resumen de sesión":
 
         carga_zonas = (
             acondicionamiento.get(
-                "Carga zonas"
+                "Carga por zona"
             )
         )
 
@@ -6399,10 +6368,47 @@ elif pagina == "Acondicionamiento físico":
             SPREADSHEET_ID_FISICO
         )
 
+                if "Grupo" not in df_historial_fisico.columns:
+
+            st.error(
+                "La hoja 'Historial físico' necesita la columna Grupo."
+            )
+
+            st.stop()
+
+
+        df_historial_fisico[
+            "Grupo"
+        ] = (
+            df_historial_fisico[
+                "Grupo"
+            ]
+            .astype(str)
+            .str.strip()
+        )
+
+
+        df_historial_fisico = (
+            df_historial_fisico[
+                df_historial_fisico[
+                    "Grupo"
+                ]
+                .str.lower()
+                ==
+                str(
+                    grupo_seleccionado
+                )
+                .strip()
+                .lower()
+            ]
+            .copy()
+        )
+
 
         columnas_historial_fisico = [
             "Semana",
             "Sesión",
+            "Grupo",
             "Alumno",
             "Tipo de sesión",
             "Tipo físico",
@@ -6453,7 +6459,7 @@ elif pagina == "Acondicionamiento físico":
         else:
 
             st.success(
-                "✅ Las 24 columnas del historial físico "
+                "✅ Las 25 columnas del historial físico "
                 "están correctamente configuradas."
             )
 
@@ -6508,6 +6514,7 @@ elif pagina == "Acondicionamiento físico":
             columnas_obligatorias = [
                 "Semana",
                 "Sesión",
+                "Grupo",
                 "Alumno",
                 "Ejercicio"
             ]
@@ -6545,6 +6552,7 @@ elif pagina == "Acondicionamiento físico":
                     subset=[
                         "Semana",
                         "Sesión",
+                        "Grupo",
                         "Alumno",
                         "Ejercicio"
                     ],
@@ -8407,12 +8415,12 @@ elif pagina == "Registrar sesión":
                 # =================================================
                 # ACTUALIZAR SEGUIMIENTO DE ESCALADA
                 # =================================================
-
                 try:
+
                     actualizar_seguimiento_bloque(
-    bloque,
-    grupo_seleccionado
-)
+                        plan["Bloque"],
+                        grupo_seleccionado
+                    )
 
 
                 except Exception as error:
@@ -8421,6 +8429,7 @@ elif pagina == "Registrar sesión":
                         "Seguimiento por bloque: "
                         f"{str(error)}"
                     )
+                
 
 
                 # =================================================
@@ -10678,9 +10687,7 @@ elif pagina == "Vista grupo":
     # LEER HISTORIAL DE ESCALADA
     # =====================================================
 
-    df_grupo = leer_hoja(
-        "Historial semanal"
-    )
+    df_grupo = df_historial.copy()
 
 
     columnas_numericas_grupo = [
