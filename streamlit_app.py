@@ -13294,7 +13294,10 @@ elif pagina == "Vista grupo":
 
                         x=alt.X(
                             "Semana:O",
-                            title="Semana"
+                            title="Semana",
+                            axis=alt.Axis(
+                                labelAngle=0
+                            )
                         ),
 
                         y=alt.Y(
@@ -13304,7 +13307,11 @@ elif pagina == "Vista grupo":
 
                         color=alt.Color(
                             "Valor:Q",
-                            title=metrica_fisico_heatmap
+                            title=metrica_fisico_heatmap,
+                            legend=alt.Legend(
+                                orient="top",
+                                direction="horizontal"
+                            )
                         ),
 
                         tooltip=[
@@ -13326,20 +13333,23 @@ elif pagina == "Vista grupo":
                         ]
                     )
                     .properties(
-    height=min(
-        320,
-        max(
-            220,
-            len(perfil_tipo) * 32
-        )
-    )
-)
+                        height=min(
+                            320,
+                            max(
+                                220,
+                                len(
+                                    alumnos_fisico_grupo
+                                ) * 36
+                            )
+                        )
+                    )
+                )
+
 
                 st.altair_chart(
                     grafica_heatmap_fisico,
                     use_container_width=True
                 )
-
 
                 # =============================================
                 # ALERTAS FÍSICAS
