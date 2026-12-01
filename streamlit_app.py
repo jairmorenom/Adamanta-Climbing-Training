@@ -5231,11 +5231,9 @@ elif pagina == "Resumen de sesión":
                 if columna
                 in df_resumen_escalada.columns
             ]
-
             
-
-
-st.dataframe(
+            
+            st.dataframe(
     df_resumen_escalada[
         columnas_mostrar
     ],
