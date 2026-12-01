@@ -8427,7 +8427,7 @@ elif pagina == "Registrar sesión":
                 # GUARDAR HISTORIAL FÍSICO
                 # =================================================
 
-                for registro_fisico in resultados_fisicos:
+                                for registro_fisico in resultados_fisicos:
 
                     try:
 
@@ -8464,7 +8464,8 @@ elif pagina == "Registrar sesión":
                             ]
                         )
 
-                                                accion_fisica = (
+
+                        accion_fisica = (
                             guardar_historial_fisico(
                                 plan[
                                     "Semana"
@@ -8523,7 +8524,8 @@ elif pagina == "Registrar sesión":
                                 ]
                             )
                         )
-                        
+
+                
                         if accion_fisica == "creado":
 
                             guardados_fisicos += 1
