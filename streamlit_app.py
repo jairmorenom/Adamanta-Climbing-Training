@@ -13204,20 +13204,23 @@ elif pagina == "Vista grupo":
                             ]
                         )
                         .properties(
-    height=min(
-        320,
-        max(
-            220,
-            len(perfil_tipo) * 32
-        )
-    )
-)
+                            height=min(
+                                320,
+                                max(
+                                    220,
+                                    len(
+                                        df_resumen_fisico_grupo
+                                    ) * 34
+                                )
+                            )
+                        )
+                    )
+
 
                     st.altair_chart(
                         grafica_fisico_grupo,
                         use_container_width=True
                     )
-
 
                 # =============================================
                 # HEATMAP FÍSICO
