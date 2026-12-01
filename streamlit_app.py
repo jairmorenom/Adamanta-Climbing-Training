@@ -141,7 +141,7 @@ st.markdown(
     @media (max-width: 768px) {
 
         .block-container {
-    padding-top: 3.00rem !important;
+    padding-top: 4.00rem !important;
     padding-left: .85rem !important;
     padding-right: .85rem !important;
     padding-bottom: 6rem !important;
